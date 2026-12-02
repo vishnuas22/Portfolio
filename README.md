@@ -103,8 +103,6 @@ the production domain is final.
 - Copy interactions and the email button announce through `aria-live` labels.
 - `prefers-reduced-motion`: smooth-scroll, physics impulses, staggers, springs,
   auto-tour, and stage drift collapse to instant state changes.
-- If JavaScript fails or the frame loader stalls, a static, crawlable fallback
-  appears with the hero, résumé link, email, GitHub, and section summaries.
 
 ## Commands cheat-sheet
 
