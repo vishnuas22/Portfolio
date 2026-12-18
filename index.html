@@ -22,10 +22,8 @@
        no Twitter/X account to serve (Open Graph above covers LinkedIn/WA/Discord). -->
   <meta property="og:image" content="/hero/hero_landing.jpg" />
 
-  <!-- Google Sans typography (self-hosted, latin subset) -->
-  <link rel="preload" href="/fonts/GoogleSans-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/GoogleSansText-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" as="image" type="image/webp" href="/frames/frame_0001.webp" fetchpriority="high" />
+  <!-- Typography: Inter Variable (self-hosted, latin subset, variable weight) -->
+  <link rel="preload" href="/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/fonts/fonts.css" />
   <link rel="stylesheet" href="/style.css" />
 
@@ -60,7 +58,7 @@
   <!-- Fixed Cinematic Background Canvas -->
   <canvas id="canvas" aria-hidden="true"></canvas>
 
-  <!-- Top Letterbox Margin: Google-Tier Navigation (lives inside the baked black bar) -->
+  <!-- Top Letterbox Margin: Navigation (lives inside the baked black bar) -->
   <header class="top-nav-bar">
     <div class="nav-brand">
       <a href="#hero" class="brand-link">
@@ -70,6 +68,7 @@
 
     <!-- Clean Navigation Pills -->
     <nav id="primary-nav" class="nav-pill-group" aria-label="Primary">
+      <span class="nav-lens" aria-hidden="true"></span>
       <button class="nav-item-pill active" type="button" data-target="0.08" aria-current="true">Systems</button>
       <button class="nav-item-pill" type="button" data-target="0.32">Technical Expertise</button>
       <button class="nav-item-pill" type="button" data-target="0.48">Projects</button>
@@ -122,6 +121,7 @@
       width="2891" height="2160" fetchpriority="high" decoding="async"
       onerror="this.style.display='none'" />
     <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-lqip" aria-hidden="true"></div>
     <div class="hero-grain" aria-hidden="true"></div>
 
     <div class="hero-copy">
@@ -158,7 +158,10 @@
           <span class="resume-shine" aria-hidden="true"></span>
         </a>
         <button id="hero-tour" class="hero-tour-btn" type="button" aria-label="Start automatic guided tour of the portfolio">
-          <span class="tour-btn-glyph" aria-hidden="true">▶</span>
+          <span class="tour-btn-glyph" aria-hidden="true">
+            <svg class="glyph-play" width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.6.6 0 0 0 .92.5l6.8-4.4a.6.6 0 0 0 0-1L3.92 1.1A.6.6 0 0 0 3 1.6Z"/></svg>
+            <svg class="glyph-stop" width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="2" width="8" height="8" rx="1.4"/></svg>
+          </span>
           <span class="tour-btn-label">Take the tour</span>
         </button>
         <span id="resume-status" class="resume-status" role="status" aria-live="polite"></span>
@@ -228,10 +231,10 @@
             <span>Interactive Sandbox</span>
           </div>
           <h2 class="expertise-title">Technical <span class="g-gradient-text">Expertise</span></h2>
-          <p class="expertise-sub">Real brand icons, real physics. <span class="expertise-hint"> Turn on the Gravity , Click & drag to play the game 🎮 — tap one to master it.</span></p>
+          <p class="expertise-sub">Real brand icons, real physics. <span class="expertise-hint">Turn on gravity or drag to explore — tap any skill to mark it mastered.</span></p>
         </div>
 
-        <!-- Mastery HUD: exploration ring, Google-Fit style -->
+        <!-- Mastery HUD: exploration ring -->
         <div class="xp-hud" role="status" aria-live="polite" aria-atomic="true" title="Skills you've picked up at least once">
           <svg class="xp-ring" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
             <circle class="xp-ring-track" cx="23" cy="23" r="18"></circle>
@@ -247,7 +250,7 @@
       <!-- Category constellation chips + physics controls -->
       <div class="category-filters-container">
         <button class="filter-chip active" data-category="all">
-          <span class="chip-sparkle">✦</span>
+          <span class="chip-sparkle" aria-hidden="true"></span>
           <span>All Technologies</span>
         </button>
         <button class="filter-chip" data-category="ai-llm">
@@ -282,7 +285,7 @@
             <span id="gravity-label">Zero-Gravity</span>
           </button>
           <button id="reset-physics-btn" class="action-toggle-pill" title="Regroup Skills">
-            <span>↺</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
             <span>Regroup</span>
           </button>
         </div>
@@ -302,7 +305,7 @@
         <h2 class="sr-only">Selected Work — The Project Reel</h2>
         <div class="eyebrow-pill">
           <span class="eyebrow-dot"></span>
-          <span>Selected Work — The Project Reel</span>
+          <span>Selected Work</span>
         </div>
 
         <div class="reel-controls">
@@ -482,7 +485,8 @@
             </div>
 
             <a class="pl-link" data-github-user href="https://github.com/vishnuas22" target="_blank" rel="noopener" data-magnetic>
-              View full profile <span class="pl-arrow">↗</span>
+              View full profile
+              <svg class="pl-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
             </a>
           </div>
 
@@ -572,7 +576,9 @@
               <h3 class="kp-title">Brain Machine Interface: Paths, Dangers, and Strategies of Creating Super Humans with Dominating Market Analysis</h3>
               <p class="kp-venue">International Journal for Research in Engineering Application and Management</p>
               <div class="kp-actions">
-                <a class="kp-link" href="#" data-magnetic>Read Paper <span class="kp-arrow">→</span></a>
+                <a class="kp-link" href="#" data-magnetic>Read Paper
+                  <svg class="kp-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </a>
                 <button class="kp-cite" type="button" data-cite="Brain Machine Interface: Paths, Dangers, and Strategies of Creating Super Humans with Dominating Market Analysis, International Journal for Research in Engineering Application and Management (IJREAM)." data-magnetic><span class="kp-cite-label" aria-live="polite">Copy Citation</span></button>
               </div>
             </article>
@@ -593,13 +599,13 @@
             <div class="kp-certs">
               <div class="kp-certs-eyebrow">Certifications</div>
               <div class="kp-cert-row" data-magnetic style="--ed:2">
-                <span class="kp-cert-check">✓</span>
+                <span class="kp-cert-check" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
                 <span class="kp-cert-name">Cloud Computing</span>
                 <span class="kp-cert-id">NPTEL23CS42S54770810</span>
                 <span class="kp-cert-date">May 2023</span>
               </div>
               <div class="kp-cert-row" data-magnetic style="--ed:3">
-                <span class="kp-cert-check">✓</span>
+                <span class="kp-cert-check" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
                 <span class="kp-cert-name">The Joy of Computing Using Python</span>
                 <span class="kp-cert-id">NPTEL22CS122S5490238</span>
                 <span class="kp-cert-date">Nov 2022</span>
@@ -729,11 +735,12 @@
   <!-- Global FX layer (confetti / celebration bursts) -->
   <div id="fx-layer"></div>
 
-  <!-- Elegant Initial Loader -->
+  <!-- Minimal initial loader -->
   <div id="loader" class="loader" role="status" aria-live="polite">
     <div class="loader-content">
-      <div class="loader-spinner-circle"></div>
-      <span id="loader-text" class="loader-text">Loading Experience...</span>
+      <span class="loader-mark">Vishnu AS</span>
+      <div class="loader-track" aria-hidden="true"><span id="loader-bar" class="loader-bar"></span></div>
+      <span id="loader-text" class="loader-text">Loading</span>
     </div>
   </div>
 

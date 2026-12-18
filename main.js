@@ -5,25 +5,40 @@ import { initSoundscape } from './audio.js';
 import { initGithubAct } from './github.js';
 
 const TOTAL_FRAMES = 472;
-const MAX_CONCURRENT = 12;
-const INITIAL_BUFFER_COUNT = 8;
-const HERO_IDLE_AHEAD = 8; // only the first beat is needed before the user scrolls
+const MAX_CONCURRENT = 10;
+const INITIAL_BUFFER_COUNT = 4;
+const HERO_IDLE_AHEAD = 4; // only the first beat is needed before the user scrolls
 // Scoped warm-up + release window: first visits only stream frames near the
 // playhead (not all 472 ≈ 916MB), and far-from-playhead Image references are
 // dropped so a session can't pin the whole film in memory. Eviction band is
 // wider than the prefetch band on purpose — hysteresis, no evict/refetch
 // thrash. Bytes on disk/CDN are untouched (frames stay 4K).
-const PREFETCH_AHEAD = 90;  // warm frames ahead of the playhead
-const PREFETCH_BEHIND = 40; // …and a short trail behind (priority loops cover 40/20 first)
-const EVICT_AHEAD = 130;    // release band: [idx-EVICT_BEHIND, idx+EVICT_AHEAD]
-const EVICT_BEHIND = 50;
+const PREFETCH_AHEAD = 44;  // warm frames ahead of the playhead
+const PREFETCH_BEHIND = 16; // …and a short trail behind
+const EVICT_AHEAD = 70;     // release band: [idx-EVICT_BEHIND, idx+EVICT_AHEAD]
+const EVICT_BEHIND = 28;
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
 const hero = document.getElementById('hero');
+const heroImg = document.getElementById('hero-img');
 const scrollWrapper = document.getElementById('scroll-wrapper');
 const loader = document.getElementById('loader');
+const loaderBar = document.getElementById('loader-bar');
 const loaderText = document.getElementById('loader-text');
+
+// Hero LQIP blur-up: the inline data-URI backdrop fades away once the 4K
+// portrait has actually decoded. Prevents a flash of empty black frame.
+function markHeroMediaLoaded() {
+  if (hero) hero.classList.add('is-media-loaded');
+}
+if (heroImg) {
+  if (heroImg.complete && heroImg.naturalWidth > 0) markHeroMediaLoaded();
+  else {
+    heroImg.addEventListener('load', markHeroMediaLoaded, { once: true });
+    heroImg.addEventListener('error', markHeroMediaLoaded, { once: true });
+  }
+}
 const actAnnouncer = document.getElementById('act-announcer');
 const navMenuToggle = document.getElementById('nav-menu-toggle');
 const topNavBar = document.querySelector('.top-nav-bar');
@@ -124,7 +139,7 @@ let currentlyDisplayedIndex = -1;
 let activeDownloads = 0;
 let progressVel = 0;         // per-frame delta of targetProgress (scroll velocity)
 let prevTargetProgress = 0;
-let rewindPhaseUntil = 0;    // while future-dated: telemetry phase reads "⏪ Rewinding…"
+let rewindPhaseUntil = 0;    // while future-dated: telemetry phase reads "Rewinding…"
 let connectAct = null;       // Act 4 controller, assigned during init
 let papersAct = null;        // Act 3.5 controller, assigned during init
 let pulseAct = null;         // Act 3.4 controller, assigned during init
@@ -190,7 +205,11 @@ lenis.on('scroll', (e) => {
 // layouts — force the next sync to re-center the active pill.
 window.addEventListener('resize', () => {
   lastNavIndex = -1;
+  syncNavLens(-1);
 });
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => syncNavLens()).catch(() => {});
+}
 window.__lenis = lenis; // exposed for deep-linking / test harness
 window.__progressProbe = () => ({ target: targetProgress, current: currentProgress });
 
@@ -366,8 +385,9 @@ function loadSingleFrame(index) {
     activeDownloads--;
     loadedCount++;
 
-    const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+    const pct = Math.min(100, Math.round((loadedCount / INITIAL_BUFFER_COUNT) * 100));
     if (loaderText) loaderText.textContent = `Loading ${pct}%`;
+    if (loaderBar) loaderBar.style.width = `${pct}%`;
 
     // Calibrate the letterbox safe-area from a known-bright frame
     if (index === CALIBRATION_FRAME && !filmState.calibrated) {
@@ -411,7 +431,7 @@ function pumpQueue() {
   // Keep the first paint light: the hero image is 5.4 MB, so only a small
   // number of frame requests may compete with it. After the visitor scrolls,
   // the proven 12-connection warm window resumes.
-  const maxConcurrent = targetProgress < 0.01 ? 4 : MAX_CONCURRENT;
+  const maxConcurrent = targetProgress < 0.01 ? 3 : MAX_CONCURRENT;
   if (activeDownloads >= maxConcurrent) return;
 
   const currentIdx = Math.round(currentProgress * (TOTAL_FRAMES - 1));
@@ -427,12 +447,11 @@ function pumpQueue() {
 
   // While the title card is on screen, only warm the first beat. The old
   // unconditional 40-ahead/20-behind sweep downloaded 92 frames (~197 MB)
-  // before the visitor had scrolled once. Once they move, the full warm window
-  // returns exactly as before — frame quality and playback behaviour are
-  // unchanged.
+  // before the visitor had scrolled once. Once they move, a scoped 44/16
+  // warm window returns — quality and playback behaviour are unchanged.
   const atHero = targetProgress < 0.01;
-  const forwardPriority = atHero ? HERO_IDLE_AHEAD : 40;
-  const backwardPriority = atHero ? 0 : 20;
+  const forwardPriority = atHero ? HERO_IDLE_AHEAD : 24;
+  const backwardPriority = atHero ? 0 : 8;
   const prefetchAhead = atHero ? HERO_IDLE_AHEAD : PREFETCH_AHEAD;
   const prefetchBehind = atHero ? 0 : PREFETCH_BEHIND;
 
@@ -581,7 +600,7 @@ function updateNarrativeLayers(progress, targetIndex) {
   // Cinematic rewind label overrides the phase readout until the scroll
   // replay finishes (self-expires; belt-and-braces via the Date.now check).
   if (Date.now() < rewindPhaseUntil) {
-    phaseName = '⏪ Rewinding…';
+    phaseName = 'Rewinding…';
   }
 
   if (telemetryPhase) {
@@ -599,6 +618,7 @@ function updateNarrativeLayers(progress, targetIndex) {
   // the page itself — only the pill group's own overflow).
   if (activeNavIndex !== lastNavIndex) {
     lastNavIndex = activeNavIndex;
+    syncNavLens(activeNavIndex);
     const pill = navItemPills[activeNavIndex];
     if (pill) {
       const rail = pill.parentElement;
@@ -615,6 +635,26 @@ function updateNarrativeLayers(progress, targetIndex) {
 }
 
 // Main animation loop
+// Sliding glass lens behind the active nav pill (desktop chrome only).
+function syncNavLens(forceIndex) {
+  const lens = document.querySelector('.nav-lens');
+  const rail = lens ? lens.parentElement : null;
+  if (!lens || !rail) return;
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    lens.style.opacity = '0';
+    return;
+  }
+  const idx = typeof forceIndex === 'number' && forceIndex >= 0 ? forceIndex : lastNavIndex;
+  const pill = navItemPills[idx >= 0 ? idx : 0];
+  if (!pill) { lens.style.opacity = '0'; return; }
+  const railRect = rail.getBoundingClientRect();
+  const pillRect = pill.getBoundingClientRect();
+  if (!pillRect.width) { lens.style.opacity = '0'; return; }
+  lens.style.opacity = '1';
+  lens.style.width = `${pillRect.width}px`;
+  lens.style.transform = `translate3d(${(pillRect.left - railRect.left).toFixed(2)}px, 0, 0)`;
+}
+
 function tick(time) {
   lenis.raf(time);
 
@@ -659,28 +699,38 @@ function tick(time) {
 // Icons are the official vendor logos, vendored locally in /public/icons.
 // Skills without an official brand mark use a custom inline glyph (G:).
 const CAT_COLORS = {
-  'ai-llm': { color: '#4285f4', glow: 'rgba(66, 133, 244, 0.45)' },
-  'frameworks': { color: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)' },
-  'ml-dl': { color: '#f9ab00', glow: 'rgba(249, 171, 0, 0.45)' },
-  'cloud-infra': { color: '#34a853', glow: 'rgba(52, 168, 83, 0.45)' },
-  'backend': { color: '#ea4335', glow: 'rgba(234, 67, 53, 0.45)' },
+  'ai-llm': { color: '#2997ff', glow: 'rgba(41, 151, 255, 0.35)' },
+  'frameworks': { color: '#2997ff', glow: 'rgba(41, 151, 255, 0.35)' },
+  'ml-dl': { color: '#2997ff', glow: 'rgba(41, 151, 255, 0.35)' },
+  'cloud-infra': { color: '#2997ff', glow: 'rgba(41, 151, 255, 0.35)' },
+  'backend': { color: '#2997ff', glow: 'rgba(41, 151, 255, 0.35)' },
 };
+
+function monogram(name) {
+  const words = String(name || '')
+    .replace(/[^A-Za-z0-9 ]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!words.length) return '·';
+  if (words.length > 1) return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return words[0].slice(0, 2).replace(/^./, (c) => c.toUpperCase());
+}
 
 const SKILLS_DATA = [
   // 1. AI & LLM Engineering
   { name: 'Python', cat: 'ai-llm', icon: 'python.svg', kind: 'img' },
   { name: 'LLMs', cat: 'ai-llm', icon: 'googlegemini.svg', kind: 'img' },
-  { name: 'Generative AI', cat: 'ai-llm', glyph: '✦', tint: '#a78bfa' },
-  { name: 'RAG Systems', cat: 'ai-llm', glyph: '⌘', tint: '#8ab4f8' },
-  { name: 'Prompt Engineering', cat: 'ai-llm', glyph: '✎', tint: '#fdd663' },
+  { name: 'Generative AI', cat: 'ai-llm' },
+  { name: 'RAG Systems', cat: 'ai-llm' },
+  { name: 'Prompt Engineering', cat: 'ai-llm' },
   { name: 'LLM APIs', cat: 'ai-llm', icon: 'openai.svg', kind: 'img' },
-  { name: 'Embeddings', cat: 'ai-llm', glyph: '⁂', tint: '#81c995' },
+  { name: 'Embeddings', cat: 'ai-llm' },
 
   // 2. LLM & Agent Frameworks
   { name: 'LangChain', cat: 'frameworks', icon: 'langchain.svg', kind: 'img' },
   { name: 'LangGraph', cat: 'frameworks', icon: 'langgraph.svg', kind: 'img' },
   { name: 'CrewAI', cat: 'frameworks', icon: 'crewai.svg', kind: 'img' },
-  { name: 'LangSmith', cat: 'frameworks', glyph: '◈', tint: '#c5e1ff' },
+  { name: 'LangSmith', cat: 'frameworks' },
   { name: 'HF Transformers', cat: 'frameworks', icon: 'huggingface.svg', kind: 'img' },
   { name: 'MCP', cat: 'frameworks', icon: 'mcp-white.svg', kind: 'img' },
 
@@ -688,28 +738,28 @@ const SKILLS_DATA = [
   { name: 'PyTorch', cat: 'ml-dl', icon: 'pytorch.svg', kind: 'img' },
   { name: 'TensorFlow', cat: 'ml-dl', icon: 'tensorflow.svg', kind: 'img' },
   { name: 'Scikit-learn', cat: 'ml-dl', icon: 'scikitlearn.svg', kind: 'img' },
-  { name: 'Deep Learning', cat: 'ml-dl', glyph: '⌬', tint: '#a78bfa' },
+  { name: 'Deep Learning', cat: 'ml-dl' },
   { name: 'Computer Vision', cat: 'ml-dl', icon: 'opencv.svg', kind: 'img' },
-  { name: 'Fine-Tuning', cat: 'ml-dl', glyph: '⚡', tint: '#fdd663' },
+  { name: 'Fine-Tuning', cat: 'ml-dl' },
 
   // 4. Cloud & Deployment
   { name: 'AWS EC2 · S3 · Lambda', cat: 'cloud-infra', icon: 'aws.svg', kind: 'img' },
   { name: 'Docker', cat: 'cloud-infra', icon: 'docker.svg', kind: 'img' },
   { name: 'Git', cat: 'cloud-infra', icon: 'git.svg', kind: 'img' },
-  { name: 'CI / CD', cat: 'cloud-infra', glyph: '↻', tint: '#81c995' },
-  { name: 'Observability', cat: 'cloud-infra', glyph: '◎', tint: '#4ec9d4' },
-  { name: 'Monitoring', cat: 'cloud-infra', glyph: '∿', tint: '#8ab4f8' },
+  { name: 'CI / CD', cat: 'cloud-infra' },
+  { name: 'Observability', cat: 'cloud-infra' },
+  { name: 'Monitoring', cat: 'cloud-infra' },
 
   // 5. AI Application & Backend Engineering
   { name: 'FastAPI', cat: 'backend', icon: 'fastapi.svg', kind: 'img' },
-  { name: 'REST APIs', cat: 'backend', glyph: '⇄', tint: '#8ab4f8' },
-  { name: 'Async Programming', cat: 'backend', glyph: '∞', tint: '#a78bfa' },
-  { name: 'Vector DBs', cat: 'backend', glyph: '▤', tint: '#f28b82' },
-  { name: 'Semantic Search', cat: 'backend', glyph: '⌕', tint: '#4ec9d4' },
+  { name: 'REST APIs', cat: 'backend' },
+  { name: 'Async Programming', cat: 'backend' },
+  { name: 'Vector DBs', cat: 'backend' },
+  { name: 'Semantic Search', cat: 'backend' },
   { name: 'SQL & Database', cat: 'backend', icon: 'mysql.svg', kind: 'img' },
 ];
 
-const GOOGLE_CONFETTI = ['#4285f4', '#ea4335', '#fbbc05', '#34a853'];
+const GOOGLE_CONFETTI = ['#2997ff', '#f5f5f7', '#2997ff', '#30d158'];
 
 // ---------- FX helpers (Web Animations API — no CSS keyframe plumbing) ----------
 function spawnSparks(container, x, y, color, count = 9, spread = 46) {
@@ -806,14 +856,14 @@ function initGamifiedPlayground() {
 
     const visual = skill.kind === 'img'
       ? `<img src="/icons/${skill.icon}" alt="" draggable="false" />`
-      : `<span class="bead-glyph" style="color:${skill.tint}">${skill.glyph}</span>`;
+      : `<span class="bead-glyph">${monogram(skill.name)}</span>`;
 
     el.innerHTML = `
       <div class="bead-core">
         <span class="bead-pulse"></span>
         <span class="bead-icon">${visual}</span>
         <span class="bead-tip">${skill.name}</span>
-        <span class="bead-check">✓</span>
+        <span class="bead-check" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
       </div>`;
 
     container.appendChild(el);
@@ -973,7 +1023,7 @@ function initGamifiedPlayground() {
     if (xpTotalEl) xpTotalEl.textContent = String(total);
     if (xpRingEl) {
       xpRingEl.style.strokeDashoffset = String(RING_LEN * (1 - count / total));
-      xpRingEl.style.stroke = count === total ? '#81c995' : '#8ab4f8';
+      xpRingEl.style.stroke = count === total ? '#30d158' : '#2997ff';
     }
   }
 
@@ -1086,7 +1136,6 @@ function initGamifiedPlayground() {
 
   // ----- Gravity toggle: Zero-G vs Earth -----
   const gravityBtn = document.getElementById('gravity-toggle-btn');
-  const gravityIcon = document.getElementById('gravity-icon');
   const gravityLabel = document.getElementById('gravity-label');
 
   if (gravityBtn) {
@@ -1094,13 +1143,11 @@ function initGamifiedPlayground() {
       isZeroG = !isZeroG;
       if (isZeroG) {
         engine.gravity.y = 0;
-        if (gravityIcon) gravityIcon.textContent = '🪐';
-        if (gravityLabel) gravityLabel.textContent = 'Zero-G';
+        if (gravityLabel) gravityLabel.textContent = 'Zero-Gravity';
         window.triggerPhysicsImpulse();
       } else {
         engine.gravity.y = 0.8;
-        if (gravityIcon) gravityIcon.textContent = '🍎';
-        if (gravityLabel) gravityLabel.textContent = 'Earth';
+        if (gravityLabel) gravityLabel.textContent = 'Earth Gravity';
       }
     });
   }

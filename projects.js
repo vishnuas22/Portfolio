@@ -16,7 +16,7 @@ const PROJECTS_DATA = [
     title: 'Cogni',
     subtitle: 'The Second Brain',
     period: 'Aug 2026 — Sep 2026',
-    hue: '#8ab4f8',
+    hue: '#2997ff',
     blurb: 'Cogni shows you what you already knew but forgot you knew — a personal knowledge engine that captures what you read, think, and create, then uses AI to surface the connections you\'d miss.',
     highlights: [
       'Captures everything you read, think and create',
@@ -40,7 +40,7 @@ const PROJECTS_DATA = [
     title: 'MasterX',
     subtitle: 'Adaptive Personalized Learning AI Engine',
     period: 'Emotion-Aware · RAG · Multi-Agent',
-    hue: '#c58af9',
+    hue: '#2997ff',
     image: 'masterx.jpeg',
     blurb: 'A sophisticated emotion-aware learning platform with custom ML models — real-time cognitive-load detection prevents overwhelm while adaptive difficulty keeps every learner in flow.',
     highlights: [
@@ -73,7 +73,7 @@ const PROJECTS_DATA = [
     title: 'VISIBLE',
     subtitle: 'Expert-Persona Candidate Evaluation',
     period: 'Jun 2024 — Aug 2024',
-    hue: '#f28b82',
+    hue: '#2997ff',
     blurb: 'Candidate evaluations based on their social profiles, conducted through expert personas — deployed Fireworks models for predictive analysis and documentation.',
     highlights: [
       'Cut execution latency by up to 20% via optimized code',
@@ -102,7 +102,7 @@ const PROJECTS_DATA = [
     title: 'RAD-GEN1',
     subtitle: 'AI-Powered Art Generation Platform',
     period: 'Jun 2024 — Jul 2024',
-    hue: '#fdd663',
+    hue: '#2997ff',
     image: 'radgen.jpeg',
     blurb: 'A Stable Diffusion art platform built on PyTorch, Hugging Face and Transformers — text-to-image, image-to-image and inpainting, with encoder-decoder and UNet pipelines for image quality.',
     highlights: [
@@ -129,7 +129,7 @@ const PROJECTS_DATA = [
     title: 'Google Trends Analysis',
     subtitle: 'Strategic Market Intelligence',
     period: 'May 2024 — Jun 2024',
-    hue: '#81c995',
+    hue: '#2997ff',
     image: 'trends.jpeg',
     blurb: 'Real-time and historical search behavior from 2004 to today — 80+ keywords across 60+ countries, turned into dashboards that drive strategic business decisions.',
     highlights: [
@@ -156,7 +156,7 @@ const PROJECTS_DATA = [
     title: 'Customer Segmentation & CLV',
     subtitle: 'E-commerce Intelligence at Scale',
     period: 'Feb 2024 — Apr 2024',
-    hue: '#78d9ec',
+    hue: '#2997ff',
     image: 'segmentation.jpeg',
     blurb: 'A million synthetic e-commerce shoppers, segmented with RFM, PCA and K-Means — then valued with an ensemble that lifted prediction accuracy to 94.6%.',
     highlights: [
@@ -184,12 +184,22 @@ const PROJECTS_DATA = [
   },
 ];
 
+function monogram(name) {
+  const words = String(name || '')
+    .replace(/[^A-Za-z0-9 ]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!words.length) return '·';
+  if (words.length > 1) return words.slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return words[0].slice(0, 2).replace(/^./, (c) => c.toUpperCase());
+}
+
 function skillChip(skill, j) {
   const delay = `--d:${(0.5 + j * 0.05).toFixed(2)}s`;
   if (skill.icon) {
     return `<span class="mini-bead" style="${delay}" title="${skill.name}" aria-label="${skill.name}"><img src="/icons/${skill.icon}" alt="${skill.name}" loading="lazy" draggable="false" onerror="this.parentNode.style.opacity='0.25';this.onerror=null;"></span>`;
   }
-  return `<span class="mini-bead mini-glyph" style="${delay};color:${skill.tint}" title="${skill.name}" aria-label="${skill.name}">${skill.glyph}</span>`;
+  return `<span class="mini-bead mini-glyph" style="${delay}" title="${skill.name}" aria-label="${skill.name}">${monogram(skill.name)}</span>`;
 }
 
 export function initProjectReel({ stage, scrollToProgress }) {
@@ -214,7 +224,7 @@ export function initProjectReel({ stage, scrollToProgress }) {
     const el = document.createElement('article');
     el.className = 'reel-scene';
     el.style.setProperty('--sc-hue', p.hue);
-    el.style.left = `${i * 100}%`; // park each scene in its own reel slot
+    el.style.left = '0'; // all scenes share one stage; crossfade replaces the pan
 
     const num = String(i + 1).padStart(2, '0');
     const poster = `/projects/${p.id}.svg`;
@@ -243,7 +253,8 @@ export function initProjectReel({ stage, scrollToProgress }) {
           <div class="still-tilt">
             <div class="still-frame">
               <img class="still-img" src="${stillSrc}" alt="${p.title} — project still" loading="lazy" draggable="false"
-                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${poster}';}else{const f=document.createElement('div');f.className='still-fallback';f.textContent='${p.title.charAt(0)}';f.style.background='radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--sc-hue, #8ab4f8) 30%, #0b0d12), #0b0d12)';this.replaceWith(f);}">
+                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${poster}';}else{const f=document.createElement('div');f.className='still-fallback';f.textContent='${p.title.charAt(0)}';f.style.background='radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--sc-hue, #2997ff) 30%, #0b0d12), #0b0d12)';this.replaceWith(f);}">
+              <span class="still-glare" aria-hidden="true"></span>
             </div>
             <span class="still-glow" style="background: radial-gradient(circle at 50% 50%, ${p.hue}, transparent 70%)"></span>
           </div>
@@ -322,12 +333,13 @@ export function initProjectReel({ stage, scrollToProgress }) {
   function render() {
     if (mobileReelQuery.matches) {
       // Phone layout: stick the nearest scene to the viewport centre instead
-      // of translating the whole track. No scene is ever half-offscreen, and
-      // the still can sit behind the copy as a full-bleed backdrop.
+      // of translating the whole track. No scene is ever half-offscreen.
       const idx = clamp(Math.round(displayPos), 0, N - 1);
       track.style.transform = 'translate3d(0,0,0)';
       scenes.forEach(({ el, stillWrap }, i) => {
         const on = i === idx;
+        el.style.left = '0';
+        el.style.transform = 'none';
         el.style.visibility = on ? 'visible' : 'hidden';
         el.style.opacity = on ? '1' : '0';
         stillWrap.style.transform = 'none';
@@ -336,18 +348,25 @@ export function initProjectReel({ stage, scrollToProgress }) {
       return;
     }
 
-    track.style.transform = `translate3d(${(-displayPos * 100).toFixed(4)}%,0,0)`;
+    // Desktop: all scenes share the stage and crossfade with a short (28px)
+    // editorial drift. The old full-width horizontal pan pushed the active
+    // scene's copy past the viewport edge mid-scrub, clipping text and stills.
+    track.style.transform = 'translate3d(0,0,0)';
     scenes.forEach(({ el, stillWrap }, i) => {
       const d = i - displayPos;
       const ad = Math.abs(d);
-      const vis = ad < 0.85;
+      const vis = ad < 0.999;
+      el.style.left = '0';
       el.style.visibility = vis ? 'visible' : 'hidden';
       if (vis) {
-        el.style.opacity = String(clamp(1 - ad * 1.25, 0, 1));
-        stillWrap.style.transform = `translateX(${(d * -34).toFixed(2)}px)`;
+        el.style.opacity = String(clamp(1 - ad, 0, 1));
+        el.style.transform = `translate3d(${(d * 28).toFixed(2)}px, 0, 0)`;
+        stillWrap.style.transform = `translateX(${(d * -14).toFixed(2)}px)`;
+      } else {
+        el.style.opacity = '0';
       }
     });
-    setActiveScene(Math.round(displayPos));
+    setActiveScene(clamp(Math.round(displayPos), 0, N - 1));
   }
 
   function update(s) {
@@ -373,13 +392,15 @@ export function initProjectReel({ stage, scrollToProgress }) {
     }
   }
 
-  // ----- tilt physics on THE STILL (spring-damped 3D) -----
+  // ----- tilt physics on THE STILL (spring-damped 3D + pointer glare) -----
   function tiltLoop() {
     tilt.x += (tilt.tx - tilt.x) * 0.08;
     tilt.y += (tilt.ty - tilt.y) * 0.08;
     const s = scenes[curIdx];
     if (s && s.tiltEl && !reduceMotion) {
       s.tiltEl.style.transform = `rotateX(${(tilt.y * -5).toFixed(3)}deg) rotateY(${(tilt.x * 6).toFixed(3)}deg)`;
+      s.tiltEl.style.setProperty('--glare-x', `${(50 + tilt.x * 42).toFixed(2)}%`);
+      s.tiltEl.style.setProperty('--glare-y', `${(30 + tilt.y * 34).toFixed(2)}%`);
     }
     tiltRaf = requestAnimationFrame(tiltLoop);
   }
@@ -452,6 +473,7 @@ export function initProjectReel({ stage, scrollToProgress }) {
       if (r.width && r.height) {
         tilt.tx = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
         tilt.ty = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+        s.tiltEl.style.setProperty('--glare-o', '1');
       }
     }
     [prevBtn, nextBtn].forEach((btn) => {
@@ -468,6 +490,7 @@ export function initProjectReel({ stage, scrollToProgress }) {
   stage.addEventListener('pointerleave', () => {
     tilt.tx = 0;
     tilt.ty = 0;
+    scenes.forEach(({ tiltEl }) => tiltEl?.style.setProperty('--glare-o', '0'));
     [prevBtn, nextBtn].forEach((b) => { b.style.transform = ''; });
   });
 

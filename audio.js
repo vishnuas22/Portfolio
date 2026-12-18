@@ -106,10 +106,8 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
   function syncTourUI() {
     if (!tourBtn) return;
     const label = tourBtn.querySelector('.tour-btn-label');
-    const glyph = tourBtn.querySelector('.tour-btn-glyph');
     tourBtn.classList.toggle('is-touring', tourActive);
     if (label) label.textContent = tourActive ? 'Stop tour' : 'Take the tour';
-    if (glyph) glyph.textContent = tourActive ? '■' : '▶';
     tourBtn.setAttribute(
       'aria-label',
       tourActive
