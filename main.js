@@ -3,6 +3,11 @@ import Matter from 'matter-js';
 import { initProjectReel } from './projects.js';
 import { initSoundscape } from './audio.js';
 import { initGithubAct } from './github.js';
+import { initLatencyLab } from './lab.js';
+import { initTimeline } from './timeline.js';
+import { initCommandPalette } from './palette.js';
+import { initReader } from './reader.js';
+import { initSfx } from './sfx.js';
 
 const TOTAL_FRAMES = 472;
 const MAX_CONCURRENT = 10;
@@ -145,6 +150,9 @@ let papersAct = null;        // Act 3.5 controller, assigned during init
 let pulseAct = null;         // Act 3.4 controller, assigned during init
 let xpAct = null;            // Act 3 controller, assigned during init
 let lastNavIndex = -1;       // last nav pill index written (aria/current sync)
+let timeline = null;         // Projectionist scrub slider, assigned during init
+let reader = null;           // Reader's cut controller, assigned during init
+let toastTimer = 0;
 
 // Reveal is idempotent: the first frame normally wins, but a slow or failed
 // network must never leave the hero behind a black loader indefinitely.
@@ -605,6 +613,10 @@ function updateNarrativeLayers(progress, targetIndex) {
 
   if (telemetryPhase) {
     telemetryPhase.textContent = phaseName;
+  }
+
+  if (timeline) {
+    timeline.update(progress, phaseName, targetIndex);
   }
 
   navItemPills.forEach((pill, idx) => {
@@ -2144,9 +2156,27 @@ window.scrollToTop = function () {
   lenis.scrollTo(0, { duration: 1.8 });
 };
 
+// Transient, screen-reader-friendly confirmation (palette actions, etc.)
+function showToast(msg) {
+  let toast = document.getElementById('pb-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'pb-toast';
+    toast.className = 'pb-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
 // Initialize systems
 initGamifiedPlayground();
 initNavPills();
+initLatencyLab();
 connectAct = initConnectAct();
 xpAct = initXpAct();
 papersAct = initPapersAct();
@@ -2163,6 +2193,25 @@ function scrollToActProgress(p) {
   const maxTrackScroll = trackHeight - window.innerHeight;
   lenis.scrollTo(heroHeight + maxTrackScroll * p, { duration: 1.4 });
 }
+
+// Instant seek used by the projectionist scrubber. Keeps the film canvas,
+// narrative layers and telemetry in lock-step with the pointer while dragging.
+function seekFilmProgress(p) {
+  const clamped = Math.max(0, Math.min(1, p));
+  if (soundscape && typeof soundscape.cancelTour === 'function') soundscape.cancelTour();
+  const heroHeight = hero ? hero.offsetHeight : window.innerHeight;
+  const trackHeight = scrollWrapper ? scrollWrapper.offsetHeight : 0;
+  const maxTrackScroll = Math.max(0, trackHeight - window.innerHeight);
+  const y = heroHeight + maxTrackScroll * clamped;
+  lenis.scrollTo(y, { immediate: true, force: true });
+  updateScrollProgress(y);
+  targetProgress = clamped;
+  currentProgress = clamped;
+  const idx = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.round(clamped * (TOTAL_FRAMES - 1))));
+  if (idx !== currentlyDisplayedIndex) drawFrame(idx);
+  updateNarrativeLayers(clamped, idx);
+}
+
 const reel = initProjectReel({ stage: stageAct25, scrollToProgress: scrollToActProgress });
 
 // Preload sequence: frame 0 is the only blocking image. The rest of the warm
@@ -2174,6 +2223,111 @@ setTimeout(() => loadSingleFrame(CALIBRATION_FRAME), 2500);
 
 // Soundscape — scroll-linked score + auto-tour (frame() joins the tick below)
 const soundscape = initSoundscape({ lenis, prefersReducedMotion });
+
+// Reader's cut — accessible static / print version (?reader=1 or ⌘K)
+reader = initReader({ lenis });
+if (typeof window !== 'undefined') {
+  window.__readerProbe = () => ({ active: reader.isActive() });
+}
+
+// Projectionist scrubber — pointer-draggable, keyboard-steppable film slider
+timeline = initTimeline({
+  pill: document.getElementById('scrub-pill'),
+  seekToProgress: seekFilmProgress,
+  cancelTour: () => soundscape.cancelTour(),
+  totalFrames: TOTAL_FRAMES,
+});
+
+// Reel scene list for the command palette — derived from the rendered DOM so
+// it scales to any number of projects without importing another module.
+function paletteReelProjects() {
+  const titles = [...document.querySelectorAll('#stage-act2-5 .reel-scene .scene-title')];
+  const subs = [...document.querySelectorAll('#stage-act2-5 .reel-scene .scene-subtitle')];
+  const n = Math.max(titles.length, 1);
+  const span = Math.max(1, n - 1);
+  return titles.map((el, i) => ({
+    label: el.textContent.trim(),
+    hint: `Scene ${String(i + 1).padStart(2, '0')}`,
+    keywords: `case study evidence ${(subs[i]?.textContent || '').trim()}`,
+    target: 0.48 + (i / span) * (0.86 - 0.48),
+  }));
+}
+
+function paletteReplay() {
+  if (reader && reader.isActive()) reader.exit();
+  rewindPhaseUntil = Date.now() + 2600;
+  if (prefersReducedMotion) {
+    lenis.scrollTo(0, { immediate: true });
+  } else {
+    lenis.scrollTo(0, { duration: 2.4 });
+  }
+}
+
+function paletteToggleReader() {
+  if (reader.isActive()) reader.exit();
+  else reader.enter();
+}
+
+function paletteToggleTour() {
+  if (prefersReducedMotion) return;
+  if (reader.isActive()) reader.exit();
+  soundscape.toggleTour();
+}
+
+async function paletteCopyEmail() {
+  try {
+    await navigator.clipboard.writeText(CONTACT_EMAIL);
+    showToast('Email copied to clipboard');
+  } catch (err) {
+    window.location.href = `mailto:${CONTACT_EMAIL}`;
+  }
+}
+
+function paletteOpenResume() {
+  const btn = document.getElementById('hero-resume');
+  if (btn && btn.classList.contains('is-pending')) {
+    showToast('Résumé PDF coming soon — email me for a copy');
+    return;
+  }
+  if (btn) btn.click();
+  else window.location.href = '/resume.pdf';
+}
+
+// Command palette (⌘K / Ctrl+K)
+initCommandPalette({
+  acts: [
+    { label: 'Systems', hint: 'Act 1 · Core engineering', keywords: 'distributed systems llm inference latency', target: 0.08 },
+    { label: 'Technical Expertise', hint: 'Act 2 · Skill playground', keywords: 'skills stack tools physics beads', target: 0.32 },
+    { label: 'Project Reel', hint: 'Act 2.5 · Case studies', keywords: 'work projects portfolio', target: 0.48 },
+    { label: 'Experience & Education', hint: 'Act 3 · Service record', keywords: 'xp cv roles futurix education', target: 0.915 },
+    { label: 'Pulse — Live GitHub', hint: 'Act 3.4 · Activity', keywords: 'github contributions commits repos', target: 0.935 },
+    { label: 'Knowledge Sharing', hint: 'Act 3.5 · Papers & credentials', keywords: 'papers publications certifications', target: 0.955 },
+    { label: 'Connect Terminal', hint: 'Act 4 · Handshake', keywords: 'contact email terminal copy', target: 0.985 },
+  ],
+  projects: paletteReelProjects(),
+  email: CONTACT_EMAIL,
+  getState: () => ({
+    muted: soundscape.isMuted(),
+    touring: soundscape.isTouring(),
+    readerActive: reader.isActive(),
+    reducedMotion: prefersReducedMotion,
+    resumePending: Boolean(document.getElementById('hero-resume')?.classList.contains('is-pending')),
+  }),
+  actions: {
+    toggleSound: () => soundscape.toggleMute(),
+    toggleTour: paletteToggleTour,
+    toggleReader: paletteToggleReader,
+    copyEmail: paletteCopyEmail,
+    openResume: paletteOpenResume,
+    replay: paletteReplay,
+    goToProgress: (p) => {
+      if (reader.isActive()) reader.exit();
+      scrollToActProgress(p);
+    },
+  },
+});
+
+initSfx();
 
 updateScrollProgress();
 requestAnimationFrame(tick);

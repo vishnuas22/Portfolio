@@ -6,10 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vishnu AS — AI/ML Engineer</title>
   <meta name="description" content="Vishnu AS | Alpha Portfolio — AI/ML engineer building autonomous systems, generative AI, and production ML pipelines. Projects, research publications, experience, and contact." />
+  <meta name="author" content="Vishnu AS" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#000000" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="preload" as="image" href="/hero/hero_landing.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" href="/hero/hero-1920.webp"
+    imagesrcset="/hero/hero-960.webp 960w, /hero/hero-1280.webp 1280w, /hero/hero-1920.webp 1920w"
+    imagesizes="100vw" fetchpriority="high" />
 
   <!-- Open Graph / social sharing -->
   <meta property="og:type" content="website" />
@@ -21,6 +25,8 @@
        scrapers reject relative image URLs. No twitter:* card tags: there is
        no Twitter/X account to serve (Open Graph above covers LinkedIn/WA/Discord). -->
   <meta property="og:image" content="/hero/hero_landing.jpg" />
+  <meta property="og:image:alt" content="Vishnu AS — AI/ML Engineer" />
+  <meta property="og:locale" content="en_IN" />
 
   <!-- Typography: Inter Variable (self-hosted, latin subset, variable weight) -->
   <link rel="preload" href="/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -82,6 +88,12 @@
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-label" aria-hidden="true">Available for Roles</span>
       <span class="sr-only">Available for roles</span>
+      <button id="palette-trigger" class="palette-trigger" type="button"
+        aria-label="Open command palette" aria-haspopup="dialog" aria-controls="command-palette"
+        aria-keyshortcuts="Meta+K Control+K" title="Command palette (⌘K / Ctrl+K)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h6"/><path d="M9 12h6"/><path d="M9 18h6"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg>
+        <span class="palette-trigger-key" aria-hidden="true">⌘K</span>
+      </button>
       <button id="nav-menu-toggle" class="nav-menu-toggle" type="button"
         aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
         <span class="nav-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -93,19 +105,29 @@
     </div>
   </header>
 
-  <!-- Bottom Letterbox Margin: Live Telemetry Dock (decorative readout) -->
-  <aside class="bottom-telemetry-bar" aria-hidden="true">
+  <!-- Bottom Letterbox Margin: Live Telemetry Dock + projectionist scrubber -->
+  <aside class="bottom-telemetry-bar" aria-label="Film controls">
     <div class="telemetry-pill">
-      <span class="rec-indicator"></span>
+      <span class="rec-indicator" aria-hidden="true"></span>
       <span id="telemetry-frame">Frame 001 / 472</span>
     </div>
 
-    <div class="telemetry-pill scrub-pill">
-      <span class="telemetry-title">Scrub</span>
-      <div class="telemetry-bar-track">
+    <div class="telemetry-pill scrub-pill" id="scrub-pill" role="slider" tabindex="0"
+      aria-label="Scrub film timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+      aria-valuetext="Prologue — frame 1 of 472">
+      <span class="telemetry-title" aria-hidden="true">Scrub</span>
+      <div class="telemetry-bar-track" aria-hidden="true">
+        <span class="scrub-span" style="--a: 0.46; --b: 0.88"></span>
+        <span class="scrub-tick" style="--t: 0.02"></span>
+        <span class="scrub-tick" style="--t: 0.22"></span>
+        <span class="scrub-tick" style="--t: 0.46"></span>
+        <span class="scrub-tick" style="--t: 0.88"></span>
+        <span class="scrub-tick" style="--t: 0.925"></span>
+        <span class="scrub-tick" style="--t: 0.945"></span>
+        <span class="scrub-tick" style="--t: 0.97"></span>
         <div id="telemetry-progress-fill" class="telemetry-bar-fill"></div>
       </div>
-      <span id="telemetry-pct">0%</span>
+      <span id="telemetry-pct" aria-hidden="true">0%</span>
     </div>
 
     <div class="telemetry-pill phase-pill">
@@ -117,9 +139,14 @@
   <div id="act-announcer" class="sr-only" role="status" aria-live="polite"></div>
   <!-- Hero Landing Section (Act 0) — title card -->
   <section id="hero" class="hero-section">
-    <img id="hero-img" src="/hero/hero_landing.jpg" alt="Vishnu AS - AI/ML Engineer" class="hero-img"
-      width="2891" height="2160" fetchpriority="high" decoding="async"
-      onerror="this.style.display='none'" />
+    <picture class="hero-media">
+      <source type="image/webp"
+        srcset="/hero/hero-960.webp 960w, /hero/hero-1280.webp 1280w, /hero/hero-1920.webp 1920w"
+        sizes="100vw" />
+      <img id="hero-img" src="/hero/hero_landing.jpg" alt="Vishnu AS - AI/ML Engineer" class="hero-img"
+        width="2891" height="2160" fetchpriority="high" decoding="async"
+        onerror="this.style.display='none'" />
+    </picture>
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="hero-lqip" aria-hidden="true"></div>
     <div class="hero-grain" aria-hidden="true"></div>
@@ -187,36 +214,93 @@
          ==================================================================== -->
     <div id="stage-act1" class="stage-view stage-systems">
       <div class="systems-content">
-        <div class="eyebrow-pill">
-          <span class="eyebrow-dot"></span>
-          <span>Core Engineering Focus</span>
+        <div class="systems-copy">
+          <div class="eyebrow-pill">
+            <span class="eyebrow-dot"></span>
+            <span>Core Engineering Focus</span>
+          </div>
+
+          <h2 class="headline-display">
+            Autonomous Cognition<br />
+            <span class="gradient-text">At Enterprise Scale.</span>
+          </h2>
+
+          <p class="body-description">
+            Designing the computational backbone for modern AI systems. Specializing in high-throughput LLM serving,
+            custom GPU acceleration, and robust agentic architectures.
+          </p>
+
+          <!-- Metric badges without boxy borders -->
+          <div class="metrics-row">
+            <div class="metric-pill">
+              <span class="metric-val">Real-time</span>
+              <span class="metric-txt">LLM Inference</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-val">GPU-tuned</span>
+              <span class="metric-txt">Model Acceleration</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-val">Agentic</span>
+              <span class="metric-txt">AI Architectures</span>
+            </div>
+          </div>
         </div>
 
-        <h2 class="headline-display">
-          Autonomous Cognition<br />
-          <span class="gradient-text">At Enterprise Scale.</span>
-        </h2>
+        <!-- Interactive exhibit: transparent illustrative queueing model,
+             not a benchmark. Recomputes on every slider input. -->
+        <section class="lat-panel" id="latency-lab" aria-labelledby="lat-title">
+          <div class="lat-head">
+            <div>
+              <p class="lat-kicker">Interactive exhibit · Illustrative model</p>
+              <h3 class="lat-title" id="lat-title">Latency budget</h3>
+            </div>
+            <span class="lat-state" id="lab-state" data-state="healthy">Healthy</span>
+          </div>
 
-        <p class="body-description">
-          Designing the computational backbone for modern AI systems. Specializing in high-throughput LLM serving,
-          custom GPU acceleration, and robust agentic architectures.
-        </p>
+          <div class="lat-pipe" aria-hidden="true">
+            <svg viewBox="0 0 560 64" preserveAspectRatio="none" focusable="false">
+              <line x1="42" y1="32" x2="518" y2="32" class="lat-pipe-rail"></line>
+              <line x1="42" y1="32" x2="518" y2="32" class="lat-pipe-flow" id="lab-pipe-flow"></line>
+              <circle cx="42" cy="32" r="9" class="lat-pipe-node"></circle>
+              <circle cx="280" cy="32" r="9" class="lat-pipe-node"></circle>
+              <circle cx="518" cy="32" r="9" class="lat-pipe-node"></circle>
+              <circle cx="42" cy="32" r="3" class="lat-pipe-core"></circle>
+              <circle cx="280" cy="32" r="3" class="lat-pipe-core"></circle>
+              <circle cx="518" cy="32" r="3" class="lat-pipe-core"></circle>
+            </svg>
+            <div class="lat-pipe-labels">
+              <span>Cache <b id="lab-stage-cache">60% hit</b></span>
+              <span>Batched GPU <b id="lab-stage-batch">batch 8</b></span>
+              <span>Stream <b id="lab-stage-stream">p95 509 ms</b></span>
+            </div>
+          </div>
 
-        <!-- Metric badges without boxy borders -->
-        <div class="metrics-row">
-          <div class="metric-pill">
-            <span class="metric-val">Real-time</span>
-            <span class="metric-txt">LLM Inference</span>
+          <div class="lat-controls">
+            <div class="lat-control">
+              <label for="lab-cache"><span>Cache hit rate</span><output id="lab-cache-out" for="lab-cache">60%</output></label>
+              <input id="lab-cache" type="range" min="0" max="95" step="5" value="60" />
+            </div>
+            <div class="lat-control">
+              <label for="lab-batch"><span>Batch size</span><output id="lab-batch-out" for="lab-batch">8</output></label>
+              <input id="lab-batch" type="range" min="1" max="32" step="1" value="8" />
+            </div>
+            <div class="lat-control">
+              <label for="lab-conc"><span>Concurrent users</span><output id="lab-conc-out" for="lab-conc">16</output></label>
+              <input id="lab-conc" type="range" min="1" max="64" step="1" value="16" />
+            </div>
           </div>
-          <div class="metric-pill">
-            <span class="metric-val">GPU-tuned</span>
-            <span class="metric-txt">Model Acceleration</span>
-          </div>
-          <div class="metric-pill">
-            <span class="metric-val">Agentic</span>
-            <span class="metric-txt">AI Architectures</span>
-          </div>
-        </div>
+
+          <dl class="lat-results">
+            <div><dt>p50</dt><dd id="lab-p50">332 ms</dd></div>
+            <div><dt>p95</dt><dd id="lab-p95">509 ms</dd></div>
+            <div><dt>Throughput</dt><dd id="lab-tput">22 req/s</dd></div>
+            <div><dt>GPU cost / 1K</dt><dd id="lab-cost">$0.031</dd></div>
+          </dl>
+
+          <p class="lat-note">A transparent queueing sketch — not a benchmark. Real numbers depend on model, hardware, and workload.</p>
+          <p id="lab-summary" class="sr-only" role="status" aria-live="polite"></p>
+        </section>
       </div>
     </div>
 
@@ -708,32 +792,180 @@
 
   </div>
 
-  <!-- Static, crawlable fallback. Hidden when the cinematic app boots; shown
-       when JavaScript is unavailable or the module fails to initialize. -->
+  <!-- Static, crawlable fallback + Reader's cut. Hidden when the cinematic
+       app boots; shown when JavaScript is unavailable, when the module fails
+       to initialize, or when html.reader-mode / ?reader=1 is active. -->
   <section id="fallback-content" class="no-js-main" aria-labelledby="fallback-title">
-    <div class="no-js-inner">
-      <p class="no-js-kicker">Vishnu AS · AI/ML Engineer</p>
-      <h2 id="fallback-title">AI systems that ship.</h2>
-      <p>
-        I build production AI systems across LLM serving, applied research, generative AI,
-        and data science. Based in Kochi, India, and open to frontier AI research and
-        founding engineering roles.
-      </p>
-      <p>
-        This portfolio uses a scroll-driven film. With JavaScript enabled, the full
-        interactive experience loads here. Without it, the essentials are below.
-      </p>
-      <div class="no-js-links">
-        <a href="mailto:vishnuofficial18@gmail.com">vishnuofficial18@gmail.com</a>
-        <a href="https://github.com/vishnuas22" target="_blank" rel="noopener">GitHub</a>
-        <a href="/resume.pdf" download>Résumé (PDF)</a>
+    <div class="no-js-inner reader-inner">
+      <div class="reader-bar">
+        <span class="reader-bar-label">Reader’s cut</span>
+        <div class="reader-bar-actions">
+          <button type="button" class="reader-btn" id="reader-print">Print / Save PDF</button>
+          <button type="button" class="reader-btn reader-btn-primary" id="reader-exit">Back to the film</button>
+        </div>
       </div>
+
+      <header class="reader-header">
+        <p class="no-js-kicker">Vishnu AS · AI/ML Engineer · Kochi, India</p>
+        <h1 id="fallback-title" class="reader-title">AI systems that ship.</h1>
+        <p class="reader-lead">
+          I build production AI systems across LLM serving, applied research, generative AI, and data science —
+          from research papers to production pipelines. Based in Kochi, India, and open to frontier AI research,
+          model architecture, and founding engineering roles.
+        </p>
+        <div class="no-js-links reader-links">
+          <a href="mailto:vishnuofficial18@gmail.com">vishnuofficial18@gmail.com</a>
+          <a href="https://github.com/vishnuas22" target="_blank" rel="noopener">GitHub</a>
+          <a href="/resume.pdf" download>Résumé (PDF)</a>
+        </div>
+        <p class="reader-note">
+          This is the static Reader’s cut of the portfolio. With JavaScript enabled, the full scroll-driven film
+          is available — use the command palette (⌘K / Ctrl+K) or add <code>?reader=1</code> to return here.
+        </p>
+      </header>
+
+      <section class="reader-section" aria-labelledby="reader-work-title">
+        <h2 id="reader-work-title">Selected work</h2>
+        <div class="reader-projects">
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>Cogni</h3><span>Aug 2026 — Sep 2026</span></div>
+            <p class="reader-project-sub">The Second Brain</p>
+            <p><strong>Problem.</strong> What you read, think, and create is scattered across tools — and the connections between ideas are easy to miss.</p>
+            <p><strong>System.</strong> A local-first personal knowledge engine that captures notes and sources, stores embeddings, and uses AI to surface non-obvious links. Built with Next.js 16, Turbopack, Prisma, SQLite/PostgreSQL, and NextAuth.js.</p>
+            <p><strong>Evidence.</strong> Privacy-by-design capture, AI-surfaced connections, and a Next.js/Prisma stack designed for local-first use.</p>
+          </article>
+
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>MasterX</h3><span>Emotion-Aware · RAG · Multi-Agent</span></div>
+            <p class="reader-project-sub">Adaptive Personalized Learning AI Engine</p>
+            <p><strong>Problem.</strong> One-size-fits-all curricula overwhelm learners instead of keeping them in flow.</p>
+            <p><strong>System.</strong> An emotion-aware learning platform with real-time cognitive-load detection, semantic memory and RAG, multi-provider LLM routing, and a synthetic classroom of autonomous agents. Built with LangGraph, Qdrant, FastAPI, React, PyTorch, and Docker.</p>
+            <p><strong>Evidence.</strong> Adaptive difficulty, dual-process reasoning, retrieval-grounded memory, and cost-aware model routing.</p>
+          </article>
+
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>VISIBLE</h3><span>Jun 2024 — Aug 2024</span></div>
+            <p class="reader-project-sub">Expert-Persona Candidate Evaluation</p>
+            <p><strong>Problem.</strong> Evaluating candidates from public professional signals is slow and inconsistent.</p>
+            <p><strong>System.</strong> Candidate evaluation through expert personas, using RAG, BERT, Llama-3-8B, and Fireworks models for predictive analysis and documentation.</p>
+            <p><strong>Evidence.</strong> Cut execution latency by up to 20% through optimized code; 20% lift in decision-making efficiency with cross-functional teams.</p>
+          </article>
+
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>RAD-GEN1</h3><span>Jun 2024 — Jul 2024</span></div>
+            <p class="reader-project-sub">AI-Powered Art Generation Platform</p>
+            <p><strong>Problem.</strong> Turning text or existing images into usable artwork requires an approachable control surface.</p>
+            <p><strong>System.</strong> A Stable Diffusion platform on PyTorch, Hugging Face, and Transformers supporting text-to-image, image-to-image, and inpainting, with encoder-decoder and UNet pipelines and a Flask front end.</p>
+            <p><strong>Evidence.</strong> 95% user satisfaction across generation modes, +20% model performance, and +50% user engagement.</p>
+          </article>
+
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>Google Trends Analysis</h3><span>May 2024 — Jun 2024</span></div>
+            <p class="reader-project-sub">Strategic Market Intelligence</p>
+            <p><strong>Problem.</strong> Search demand shifts quickly; teams need historical and live signal before committing strategy.</p>
+            <p><strong>System.</strong> Pulled real-time and historical search behavior (2004–today) across 80+ keywords and 60+ countries via Google Trends APIs, then designed interactive Power BI dashboards in Figma and ran competitive assessments.</p>
+            <p><strong>Evidence.</strong> 40% engagement lift and 30% market-share impact from the resulting dashboards and assessments.</p>
+          </article>
+
+          <article class="reader-project">
+            <div class="reader-project-head"><h3>Customer Segmentation &amp; CLV</h3><span>Feb 2024 — Apr 2024</span></div>
+            <p class="reader-project-sub">E-commerce Intelligence at Scale</p>
+            <p><strong>Problem.</strong> A million-shopper dataset needs behavioral structure and reliable customer-lifetime-value prediction.</p>
+            <p><strong>System.</strong> Curated 1,000,000 synthetic shoppers, applied RFM, PCA, and K-Means behavioral segmentation, and tuned an ensemble (Random Forest, Naive Bayes, AdaBoost, KNN) for CLV.</p>
+            <p><strong>Evidence.</strong> 94.6% prediction accuracy, +40% CLV prediction lift, and +30% customer experience.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="reader-section" aria-labelledby="reader-exp-title">
+        <h2 id="reader-exp-title">Experience &amp; education</h2>
+        <div class="reader-role">
+          <div class="reader-role-head"><h3>Data Science / AI Mentor</h3><span>Futurix · Cochin · May 2026 — Present</span></div>
+          <ul>
+            <li>Mentored 30+ interns through AI pipelines, real-world datasets, and collaborative code &amp; project reviews.</li>
+            <li>Delivered 100+ training sessions across Machine Learning, Deep Learning, Generative AI, and SQL.</li>
+            <li>Ran technical interviews, competitive analysis, rapid prototyping &amp; design QA across the lifecycle.</li>
+          </ul>
+        </div>
+        <div class="reader-role">
+          <div class="reader-role-head"><h3>AI Developer</h3><span>Freelance · Sep 2023 — Present</span></div>
+          <ul>
+            <li>Streamlined data collection &amp; reporting — processing time down 20%.</li>
+            <li>Partnered with 5+ cross-functional teams on requirements, scoping, and delivery alignment.</li>
+            <li>Produced 15+ stakeholder reports &amp; presentations that turned findings into action.</li>
+          </ul>
+        </div>
+        <div class="reader-edu">
+          <div><span class="reader-edu-degree">MCA</span> <span>Nehru College of Engineering and Research Centre</span> <span class="reader-edu-years">2021 — 2023</span></div>
+          <div><span class="reader-edu-degree">BCA</span> <span>Universal College of Arts and Sciences</span> <span class="reader-edu-years">2018 — 2021</span></div>
+        </div>
+      </section>
+
+      <section class="reader-section" aria-labelledby="reader-papers-title">
+        <h2 id="reader-papers-title">Publications &amp; credentials</h2>
+        <article class="reader-paper">
+          <h3>Brain Machine Interface: Paths, Dangers, and Strategies of Creating Super Humans with Dominating Market Analysis</h3>
+          <p>International Journal for Research in Engineering Application and Management (IJREAM).</p>
+        </article>
+        <article class="reader-paper">
+          <h3>Big Data: Current Trends and the Future</h3>
+          <p>International Conference: Emerging Trends in Signal Systems and Information (ICETSSI), 2022.</p>
+        </article>
+        <ul class="reader-certs">
+          <li><strong>Cloud Computing</strong> — NPTEL23CS42S54770810 · May 2023</li>
+          <li><strong>The Joy of Computing Using Python</strong> — NPTEL22CS122S5490238 · Nov 2022</li>
+        </ul>
+      </section>
+
+      <section class="reader-section" aria-labelledby="reader-tools-title">
+        <h2 id="reader-tools-title">Technical toolkit</h2>
+        <dl class="reader-tools">
+          <div><dt>AI &amp; LLM</dt><dd>Python · LLMs · Generative AI · RAG Systems · Prompt Engineering · LLM APIs · Embeddings</dd></div>
+          <div><dt>Agent Frameworks</dt><dd>LangChain · LangGraph · CrewAI · LangSmith · HF Transformers · MCP</dd></div>
+          <div><dt>ML &amp; DL</dt><dd>PyTorch · TensorFlow · Scikit-learn · Deep Learning · Computer Vision · Fine-Tuning</dd></div>
+          <div><dt>Cloud &amp; Deploy</dt><dd>AWS EC2 · S3 · Lambda · Docker · Git · CI/CD · Observability · Monitoring</dd></div>
+          <div><dt>App &amp; Backend</dt><dd>FastAPI · REST APIs · Async Programming · Vector DBs · Semantic Search · SQL &amp; Database</dd></div>
+        </dl>
+      </section>
+
+      <footer class="reader-footer">
+        <p>Kochi, India · © 2026 Vishnu AS</p>
+        <div class="no-js-links">
+          <a href="mailto:vishnuofficial18@gmail.com">Email</a>
+          <a href="https://github.com/vishnuas22" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <button type="button" class="reader-btn reader-btn-primary reader-exit-bottom" id="reader-exit-bottom">Back to the film</button>
+      </footer>
     </div>
   </section>
   </main>
 
   <!-- Global FX layer (confetti / celebration bursts) -->
   <div id="fx-layer"></div>
+
+  <!-- Command palette (⌘K / Ctrl+K) — native modal dialog -->
+  <dialog id="command-palette" class="palette" aria-labelledby="palette-title">
+    <div class="palette-panel">
+      <div class="palette-head">
+        <h2 id="palette-title" class="palette-title">Command palette</h2>
+        <span class="palette-kbd" aria-hidden="true">Esc</span>
+      </div>
+      <label class="sr-only" for="palette-input">Search acts, projects, and actions</label>
+      <div class="palette-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="palette-input" type="text" placeholder="Jump to an act, project, or action…"
+          autocomplete="off" spellcheck="false" aria-controls="palette-list" />
+      </div>
+      <ul id="palette-list" class="palette-list" aria-label="Commands"></ul>
+      <p id="palette-empty" class="palette-empty" hidden>No commands match that search.</p>
+      <p id="palette-status" class="palette-status" role="status" aria-live="polite"></p>
+      <div class="palette-foot" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> select</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Minimal initial loader -->
   <div id="loader" class="loader" role="status" aria-live="polite">

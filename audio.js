@@ -90,7 +90,8 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
   // May sound be audible right now? (independent of `unlocked` — that gates
   // the attempt itself, not the wish)
   const eligible = () =>
-    audioOk && !muted && !hidden && isReady() && (moving() || tourActive);
+    audioOk && !muted && !hidden && isReady() && (moving() || tourActive) &&
+    !document.documentElement.classList.contains('reader-mode');
 
   // --- UI sync -----------------------------------------------------------
   function syncToggleUI() {
@@ -195,6 +196,7 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
 
   function startTour() {
     if (prefersReducedMotion || tourActive) return;
+    if (document.documentElement.classList.contains('reader-mode')) return;
     const trackH = scrollWrapper ? scrollWrapper.offsetHeight : 0;
     const maxTrackScroll = trackH - window.innerHeight;
     if (maxTrackScroll <= 0) return;
@@ -228,6 +230,9 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
 
   // Wheel/touch during the tour: Lenis already replaced our animation, so
   // just stop claiming we're touring.
+  // Reader's cut enters programmatically: cancel any running tour.
+  document.addEventListener('pb:cancel-tour', endTour);
+
   lenis.on('virtual-scroll', () => {
     if (tourActive) endTour();
   });
@@ -255,8 +260,8 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
   });
 
   // --- Controls ----------------------------------------------------------
-  toggle?.addEventListener('click', () => {
-    muted = !muted;
+  function setMuted(next) {
+    muted = next;
     store.set('pb-sound', muted ? 'off' : 'on');
     syncToggleUI();
     if (muted) {
@@ -268,7 +273,9 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
       // Explicit gesture: unlocks + plays if scroll/tour is active.
       kick();
     }
-  });
+  }
+
+  toggle?.addEventListener('click', () => setMuted(!muted));
 
   document.addEventListener('visibilitychange', () => {
     hidden = document.hidden;
@@ -325,5 +332,15 @@ export function initSoundscape({ lenis, prefersReducedMotion }) {
         : null,
   });
 
-  return { frame };
+  return {
+    frame,
+    toggleTour: () => {
+      if (tourActive) endTour();
+      else startTour();
+    },
+    cancelTour: endTour,
+    toggleMute: () => setMuted(!muted),
+    isMuted: () => muted,
+    isTouring: () => tourActive,
+  };
 }
