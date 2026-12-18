@@ -3,7 +3,6 @@ import Matter from 'matter-js';
 import { initProjectReel } from './projects.js';
 import { initSoundscape } from './audio.js';
 import { initGithubAct } from './github.js';
-import { initLatencyLab } from './lab.js';
 import { initTimeline } from './timeline.js';
 import { initCommandPalette } from './palette.js';
 import { initReader } from './reader.js';
@@ -55,6 +54,7 @@ const telemetryProgressFill = document.getElementById('telemetry-progress-fill')
 const telemetryPhase = document.getElementById('telemetry-phase');
 const navItemPills = document.querySelectorAll('.nav-item-pill');
 const stageViews = [...document.querySelectorAll('.stage-view')];
+const roomSlate = document.getElementById('room-slate');
 
 // --- Contact mailbox — one constant, stamped everywhere at boot -------------
 // When the temporary address is replaced: change this + the static mirrors
@@ -153,6 +153,8 @@ let lastNavIndex = -1;       // last nav pill index written (aria/current sync)
 let timeline = null;         // Projectionist scrub slider, assigned during init
 let reader = null;           // Reader's cut controller, assigned during init
 let toastTimer = 0;
+let lastRoomKey = '';
+let lastRoomProgress = -1;
 
 // Reveal is idempotent: the first frame normally wins, but a slow or failed
 // network must never leave the hero behind a black loader indefinitely.
@@ -503,6 +505,10 @@ function evictFarFrames() {
 // ==========================================================================
 // NARRATIVE ACTS & TELEMETRY SYNCHRONIZATION
 // ==========================================================================
+function setStageActive(el, on) {
+  if (el) el.classList.toggle('stage-active', on);
+}
+
 function updateNarrativeLayers(progress, targetIndex) {
   if (telemetryFrame) {
     telemetryFrame.textContent = `Frame ${String(targetIndex + 1).padStart(3, '0')} / ${TOTAL_FRAMES}`;
@@ -516,6 +522,9 @@ function updateNarrativeLayers(progress, targetIndex) {
 
   let phaseName = 'Prologue';
   let activeNavIndex = 0;
+  let roomIndex = 0;
+  let roomKey = 'poster';
+  let roomLabel = 'POSTER';
 
   // Act 1: Systems (0.02 - 0.20)
   const isAct1 = progress >= 0.02 && progress < 0.20;
@@ -548,24 +557,24 @@ function updateNarrativeLayers(progress, targetIndex) {
     }
   }
 
-  // Act 3: Experience & Education — The Service Record (0.88 - 0.925)
+  // Act 3: Experience & Education — The Record Room (0.88 - 0.925)
   const isAct3 = progress >= 0.88 && progress < 0.925;
-  if (stageAct3) stageAct3.classList.toggle('stage-active', isAct3);
+  setStageActive(stageAct3, isAct3);
   if (xpAct) xpAct.setActive(isAct3);
 
   // Act 3.4: The Pulse — Live GitHub Activity (0.925 - 0.945)
   const isAct34 = progress >= 0.925 && progress < 0.945;
-  if (stageAct34) stageAct34.classList.toggle('stage-active', isAct34);
+  setStageActive(stageAct34, isAct34);
   if (pulseAct) pulseAct.setActive(isAct34);
 
   // Act 3.5: Knowledge Sharing — Publications & Credentials (0.945 - 0.97)
   const isAct35 = progress >= 0.945 && progress < 0.97;
-  if (stageAct35) stageAct35.classList.toggle('stage-active', isAct35);
+  setStageActive(stageAct35, isAct35);
   if (papersAct) papersAct.setActive(isAct35);
 
-  // Act 4: The Handshake / Transmission Terminal (0.97 - 1.0)
+  // Act 4: The Next Frame (0.97 - 1.0)
   const isAct4 = progress >= 0.97;
-  if (stageAct4) stageAct4.classList.toggle('stage-active', isAct4);
+  setStageActive(stageAct4, isAct4);
   if (connectAct) connectAct.setActive(isAct4);
 
   // A stage faded out with opacity/visibility is still in the accessibility
@@ -582,27 +591,55 @@ function updateNarrativeLayers(progress, targetIndex) {
   if (progress < 0.02) {
     phaseName = 'Prologue';
     activeNavIndex = 0;
+    roomIndex = 0; roomKey = 'poster'; roomLabel = 'POSTER';
   } else if (progress < 0.20) {
     phaseName = 'Distributed Systems';
     activeNavIndex = 0;
+    roomIndex = 1; roomKey = 'machine-room'; roomLabel = 'MACHINE ROOM';
   } else if (progress < 0.46) {
     phaseName = 'Technical Expertise';
     activeNavIndex = 1;
+    roomIndex = 2; roomKey = 'zero-g-lab'; roomLabel = 'ZERO-G LAB';
   } else if (progress < 0.88) {
     phaseName = 'Project Reel';
     activeNavIndex = 2;
+    roomIndex = 3; roomKey = 'screening-room'; roomLabel = 'SCREENING ROOM';
   } else if (progress < 0.925) {
     phaseName = 'Experience & Education';
     activeNavIndex = 3;
+    roomIndex = 4; roomKey = 'record-room'; roomLabel = 'RECORD ROOM';
   } else if (progress < 0.945) {
     phaseName = 'Pulse — Live GitHub';
     activeNavIndex = 4;
+    roomIndex = 5; roomKey = 'seismograph'; roomLabel = 'SEISMOGRAPH';
   } else if (progress < 0.97) {
     phaseName = 'Knowledge Sharing';
     activeNavIndex = 5;
+    roomIndex = 6; roomKey = 'reading-room'; roomLabel = 'READING ROOM';
   } else {
-    phaseName = 'Connect Terminal';
+    phaseName = 'Next Frame';
     activeNavIndex = 6;
+    roomIndex = 7; roomKey = 'next-frame'; roomLabel = 'NEXT FRAME';
+  }
+
+  // One Take, Many Rooms — persistent hairline thread, scene slate and
+  // room-scoped travel transitions all key off <html data-room>.
+  const root = document.documentElement;
+  if (roomKey !== lastRoomKey) {
+    lastRoomKey = roomKey;
+    root.dataset.room = roomKey;
+    root.style.setProperty('--room-index', String(roomIndex));
+    if (roomSlate) {
+      roomSlate.textContent = roomLabel;
+      roomSlate.classList.remove('is-turning');
+      void roomSlate.offsetWidth;
+      roomSlate.classList.add('is-turning');
+    }
+  }
+  const roomStep = Math.round(progress * 1000);
+  if (roomStep !== lastRoomProgress) {
+    lastRoomProgress = roomStep;
+    root.style.setProperty('--room-progress', (roomStep / 1000).toFixed(3));
   }
 
   // Cinematic rewind label overrides the phase readout until the scroll
@@ -1258,18 +1295,12 @@ function initNavPills() {
 }
 
 // ==========================================================================
-// ACT 4: THE HANDSHAKE — TRANSMISSION TERMINAL
-// Real physics (damped-spring magnetic elements, scroll-velocity skew),
-// JS-eased scroll choreography (--act4-p), live Kochi clock and a
-// console typewriter. Everything runs only while the act is on screen.
-// ==========================================================================
-// ==========================================================================
-// ACT 3: EXPERIENCE & EDUCATION — "THE SERVICE RECORD" controller.
-// Same lifecycle contract as the Transmission Terminal: setActive(true/false)
-// gates a single rAF, so the act costs nothing off-screen. Real damped-spring
-// magnets on stat tiles & credential rows, scroll-velocity headline skew,
-// JS-eased --act3-p scroll choreography, and a one-shot easeOutExpo count-up
-// of the telemetry stats.
+// THE RECORD ROOM (Act 3) & THE NEXT FRAME (Act 4)
+// Shared physics language — real damped-spring magnetic elements, pointer
+// spotlight, scroll-velocity headline skew, JS-eased scroll choreography
+// (--act3-p / --act4-p). Both controllers gate a single rAF to on-screen
+// frames, keep metrics static/settled, and add one signature interaction:
+// Trace the proof (Act 3) and the local draft builder (Act 4).
 // ==========================================================================
 function initXpAct() {
   const stage = stageAct3;
@@ -1279,46 +1310,158 @@ function initXpAct() {
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const headline = document.getElementById('xp-headline');
-  const statEls = Array.from(stage.querySelectorAll('.xr-stat-val'));
+  const statBtns = Array.from(stage.querySelectorAll('.xr-stat[data-proof]'));
+  const entries = Array.from(stage.querySelectorAll('.xr-entry'));
+  const allBullets = Array.from(stage.querySelectorAll('.xr-bullets li'));
+  const proofBullets = allBullets.filter((li) => li.dataset.proof);
+  const eduEl = stage.querySelector('.xr-edu');
+  const rulerYears = Array.from(stage.querySelectorAll('.xr-ruler-year'));
+  const proofLine = stage.querySelector('#xr-proof-line');
+  const proofPath = stage.querySelector('#xr-proof-path');
+  const proofStatus = document.getElementById('proof-trace-status');
 
-  // ----- one-shot telemetry count-up (easeOutExpo, staggered per stat) -----
-  let countedOnce = false;
-  let countRaf = 0;
+  // Metrics are static, settled values from markup: no count-up, no timers.
+  const findButton = (id) => statBtns.find((b) => b.dataset.proof === id) || null;
+  const findBullet = (id) => proofBullets.find((li) => li.dataset.proof === id) || null;
 
-  const setStatFinal = () => {
-    statEls.forEach((el) => {
-      el.textContent = el.dataset.count + (el.dataset.suffix || '');
+  // ----- "Trace the proof" — metric button ↔ exact evidence line -----
+  let currentTrace = null;
+  let currentSource = null;
+  let pinnedId = null;
+
+  function updateProofPath() {
+    if (!currentTrace || !proofPath) return;
+    const btn = findButton(currentTrace);
+    const target = findBullet(currentTrace);
+    if (!btn || !target) return;
+    const sr = stage.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    const narrow = window.matchMedia('(max-width: 900px)').matches || !finePointer;
+    let d;
+    if (narrow) {
+      const sx = br.left + br.width / 2 - sr.left;
+      const sy = br.bottom - sr.top;
+      const ex = tr.left + Math.min(22, tr.width * 0.25) - sr.left;
+      const ey = tr.top + tr.height / 2 - sr.top;
+      const bend = Math.max(18, Math.min(48, (ey - sy) * 0.45));
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${(sy + bend).toFixed(1)}, ${ex.toFixed(1)} ${(ey - bend).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    } else {
+      const sx = br.right - sr.left;
+      const sy = br.top + br.height / 2 - sr.top;
+      const ex = tr.left - sr.left;
+      const ey = tr.top + tr.height / 2 - sr.top;
+      const bend = Math.max(22, Math.abs(ex - sx) * 0.42);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bend).toFixed(1)} ${sy.toFixed(1)}, ${(ex - bend).toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    }
+    proofPath.setAttribute('d', d);
+  }
+
+  function showTrace(id, source) {
+    const btn = findButton(id);
+    const target = findBullet(id);
+    if (!btn || !target) return;
+    currentTrace = id;
+    currentSource = source;
+    const record = btn.dataset.record || '';
+    stage.classList.add('is-tracing');
+    stage.dataset.traceRecord = record;
+    if (proofLine) proofLine.classList.add('is-tracing');
+
+    statBtns.forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle('is-proof-source', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-  };
-
-  const setStatsZero = () => {
-    statEls.forEach((el) => {
-      el.textContent = '0' + (el.dataset.suffix || '');
+    entries.forEach((entry) => {
+      const on = entry.dataset.record === record;
+      entry.classList.toggle('is-proof-record', on);
+      entry.classList.toggle('is-dimmed', !on);
+      const node = entry.querySelector('.xr-node');
+      if (node) node.classList.toggle('is-proof-node', on);
     });
-  };
+    if (eduEl) eduEl.classList.add('is-dimmed');
+    allBullets.forEach((li) => {
+      const on = li === target;
+      li.classList.toggle('is-proof-target', on);
+      li.classList.toggle('is-dimmed', !on);
+    });
 
-  function runCountUp() {
-    if (countedOnce || !statEls.length) return;
-    countedOnce = true;
-    if (reduceMotion) { setStatFinal(); return; }
-    const t0 = performance.now();
-    const DUR = 1150;
-    const step = () => {
-      const t = Math.min(1, (performance.now() - t0) / DUR);
-      statEls.forEach((el, i) => {
-        const delay = i * 0.12;
-        const local = Math.min(1, Math.max(0, (t - delay) / (1 - delay)));
-        const eased = local >= 1 ? 1 : 1 - Math.pow(2, -10 * local);
-        el.textContent = Math.round(el.dataset.count * eased) + (el.dataset.suffix || '');
-      });
-      if (t < 1) {
-        countRaf = requestAnimationFrame(step);
+    updateProofPath();
+    if (proofStatus) {
+      const role = stage.querySelector(`.xr-entry[data-record="${record}"] .xr-role`)?.textContent?.trim() || record;
+      proofStatus.textContent = `${btn.dataset.label} traced to ${role}: ${target.textContent.trim()}`;
+    }
+  }
+
+  function clearTrace() {
+    currentTrace = null;
+    currentSource = null;
+    stage.classList.remove('is-tracing');
+    delete stage.dataset.traceRecord;
+    if (proofLine) {
+      proofLine.classList.remove('is-tracing');
+      proofLine.style.removeProperty('--trace-len');
+    }
+    if (proofPath) proofPath.setAttribute('d', '');
+    statBtns.forEach((b) => {
+      b.classList.remove('is-proof-source');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    entries.forEach((entry) => {
+      entry.classList.remove('is-proof-record', 'is-dimmed');
+      entry.querySelector('.xr-node')?.classList.remove('is-proof-node');
+    });
+    if (eduEl) eduEl.classList.remove('is-dimmed');
+    allBullets.forEach((li) => li.classList.remove('is-proof-target', 'is-dimmed'));
+    if (proofStatus) proofStatus.textContent = '';
+  }
+
+  statBtns.forEach((btn) => {
+    const id = btn.dataset.proof;
+    btn.addEventListener('pointerenter', () => {
+      if (finePointer && !pinnedId) showTrace(id, 'hover');
+    });
+    btn.addEventListener('pointerleave', () => {
+      if (!pinnedId && currentSource === 'hover') clearTrace();
+    });
+    btn.addEventListener('focus', () => {
+      if (!pinnedId) showTrace(id, 'focus');
+    });
+    btn.addEventListener('blur', () => {
+      if (pinnedId === id) pinnedId = null;
+      if (currentTrace === id && (currentSource === 'focus' || currentSource === 'pinned')) clearTrace();
+    });
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (pinnedId === id) {
+        pinnedId = null;
+        clearTrace();
       } else {
-        setStatFinal();
-        countRaf = 0;
+        pinnedId = id;
+        showTrace(id, 'pinned');
       }
-    };
-    countRaf = requestAnimationFrame(step);
+    });
+  });
+
+  if (finePointer) {
+    proofBullets.forEach((li) => {
+      const id = li.dataset.proof;
+      li.addEventListener('pointerenter', () => showTrace(id, 'bullet-hover'));
+      li.addEventListener('pointerleave', () => {
+        if (currentSource !== 'bullet-hover') return;
+        if (pinnedId) showTrace(pinnedId, 'pinned');
+        else clearTrace();
+      });
+    });
+  }
+
+  function onKeyDown(event) {
+    if (event.key !== 'Escape' || !currentTrace) return;
+    const focused = document.activeElement;
+    pinnedId = null;
+    clearTrace();
+    if (focused && focused.classList && focused.classList.contains('xr-stat')) focused.blur();
   }
 
   // ----- magnetic elements (real damped springs, same constants as Act 4) --
@@ -1342,7 +1485,6 @@ function initXpAct() {
   let spotTX = 30;
   let spotTY = 45;
 
-  // ----- pointer tracking (spotlight + magnet field) -----
   function onPointerMove(e) {
     pointerX = e.clientX;
     pointerY = e.clientY;
@@ -1360,6 +1502,7 @@ function initXpAct() {
 
   function cacheRects() {
     magnets.forEach((m) => { m.rect = m.el.getBoundingClientRect(); });
+    if (currentTrace) updateProofPath();
   }
 
   function updateMagnets() {
@@ -1419,6 +1562,19 @@ function initXpAct() {
     }
   }
 
+  // ----- timecode ruler active-year marker (playhead is CSS --act3-p) -----
+  let lastRulerIdx = -1;
+  function updateRuler(p) {
+    const idx = Math.min(rulerYears.length - 1, Math.max(0, Math.floor(p * Math.max(0, rulerYears.length - 1) + 0.5)));
+    if (idx === lastRulerIdx) return;
+    lastRulerIdx = idx;
+    rulerYears.forEach((el, i) => el.classList.toggle('is-current', i === idx));
+  }
+
+  function p3TargetNow() {
+    return Math.min(1, Math.max(0, (targetProgress - 0.88) / 0.04));
+  }
+
   // ----- act loop (runs only while the act is on screen) -----
   let active = false;
   let rafId = 0;
@@ -1427,18 +1583,18 @@ function initXpAct() {
   function loop() {
     if (!active) return;
     if (!reduceMotion) {
-      // Choreography completes at scroll 0.92 (Act 3's window now ends 0.925,
-      // where Act 3.4 The Pulse takes over); xp-test asserts p3 > 0.4 at 0.915.
-      const p3Target = Math.min(1, Math.max(0, (targetProgress - 0.88) / 0.04));
+      const p3Target = p3TargetNow();
       p3 += (p3Target - p3) * 0.09;
       if (Math.abs(p3Target - p3) < 0.001) p3 = p3Target;
       stage.style.setProperty('--act3-p', p3.toFixed(4));
+      updateRuler(p3);
 
       spotX += (spotTX - spotX) * 0.14;
       spotY += (spotTY - spotY) * 0.14;
       stage.style.setProperty('--xp-spot-x', `${spotX.toFixed(2)}%`);
       stage.style.setProperty('--xp-spot-y', `${spotY.toFixed(2)}%`);
 
+      if (currentTrace) updateProofPath();
       updateMagnets();
       updateSkew();
     }
@@ -1446,8 +1602,12 @@ function initXpAct() {
   }
 
   function resetVisuals() {
+    clearTrace();
+    pinnedId = null;
     stage.style.setProperty('--act3-p', '0');
     p3 = 0;
+    lastRulerIdx = -1;
+    updateRuler(0);
     spotX = spotTX = 30;
     spotY = spotTY = 45;
     if (headline) headline.style.transform = '';
@@ -1458,25 +1618,30 @@ function initXpAct() {
       m.el.style.transform = '';
       m.moved = false;
     });
-    if (!countedOnce && statEls.length) setStatsZero();
   }
 
   function setActive(on) {
     if (on === active) return;
     active = on;
     if (on) {
+      if (reduceMotion) {
+        const p = p3TargetNow();
+        p3 = p;
+        stage.style.setProperty('--act3-p', p.toFixed(4));
+        updateRuler(p);
+      }
       cacheRects();
-      runCountUp();
+      document.addEventListener('keydown', onKeyDown);
       if (finePointer && !reduceMotion) {
         window.addEventListener('pointermove', onPointerMove, { passive: true });
         stage.addEventListener('pointerleave', onPointerOut);
       }
       rafId = requestAnimationFrame(loop);
     } else {
+      document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerleave', onPointerOut);
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
       resetVisuals();
     }
   }
@@ -1484,14 +1649,25 @@ function initXpAct() {
   window.addEventListener('resize', cacheRects);
 
   // Test-harness probe
-  window.__xpProbe = () => ({
-    active,
-    p3,
-    counted: countedOnce,
-    statText: statEls.map((el) => el.textContent),
-    magnets: magnets.length,
-  });
-
+  window.__xpProbe = () => {
+    const activeYearEl = rulerYears.find((el) => el.classList.contains('is-current'));
+    return {
+      active,
+      p3,
+      settled: true,
+      statText: statBtns.map((b) => (b.querySelector('.xr-stat-val')?.textContent || '').trim()),
+      stats: statBtns.length,
+      magnets: magnets.length,
+      tracing: Boolean(currentTrace),
+      traceSource: currentSource,
+      traceProof: currentTrace,
+      pinned: pinnedId,
+      status: proofStatus ? proofStatus.textContent : '',
+      path: proofPath ? (proofPath.getAttribute('d') || '') : '',
+      traceRecord: stage.dataset.traceRecord || '',
+      activeYear: activeYearEl ? activeYearEl.textContent.trim() : null,
+    };
+  };
 
   return { setActive };
 }
@@ -1500,9 +1676,9 @@ function initXpAct() {
 // ACT 3.5 — KNOWLEDGE SHARING: PUBLICATIONS & CREDENTIALS LEDGER
 // ==========================================================================
 // Borderless cinematic archive. Same physics language as Act 3: JS-eased
-// --act35-p scroll choreography, one-shot easeOutExpo count-up, damped-spring
-// magnets — plus real 3D paper tilt (rotateX/rotateY springs) on the citation
-// cards and spark-burst copy-citation micro-interaction.
+// --act35-p scroll choreography, static settled metrics, damped-spring magnets
+// — plus real 3D paper tilt (rotateX/rotateY springs) on the citation cards
+// and spark-burst copy-citation micro-interaction.
 // ==========================================================================
 function initPapersAct() {
   const stage = stageAct35;
@@ -1515,39 +1691,13 @@ function initPapersAct() {
 
   const statEls = Array.from(stage.querySelectorAll('.kp-stat-val'));
 
-  // ----- one-shot count-up (easeOutExpo, staggered, zero-padded) -----
-  let countedOnce = false;
-  let countRaf = 0;
+  // Metrics are static, settled values: settled once at boot, no count-up.
   const fmt = (el, n) => {
     const s = String(n);
     return el.dataset.pad ? s.padStart(Number(el.dataset.pad), '0') : s;
   };
   const setStatFinal = () => statEls.forEach((el) => { el.textContent = fmt(el, el.dataset.count); });
-  const setStatsZero = () => statEls.forEach((el) => { el.textContent = fmt(el, 0); });
-
-  function runCountUp() {
-    if (countedOnce || !statEls.length) return;
-    countedOnce = true;
-    if (reduceMotion) { setStatFinal(); return; }
-    const t0 = performance.now();
-    const DUR = 1150;
-    const step = () => {
-      const t = Math.min(1, (performance.now() - t0) / DUR);
-      statEls.forEach((el, i) => {
-        const delay = i * 0.12;
-        const local = Math.min(1, Math.max(0, (t - delay) / (1 - delay)));
-        const eased = local >= 1 ? 1 : 1 - Math.pow(2, -10 * local);
-        el.textContent = fmt(el, Math.round(el.dataset.count * eased));
-      });
-      if (t < 1) {
-        countRaf = requestAnimationFrame(step);
-      } else {
-        setStatFinal();
-        countRaf = 0;
-      }
-    };
-    countRaf = requestAnimationFrame(step);
-  }
+  setStatFinal();
 
   // ----- physics pools -----
   // papers: translate spring (lands from 26px with overshoot) + tilt springs
@@ -1720,7 +1870,6 @@ function initPapersAct() {
       m.el.style.transform = '';
       m.moved = false;
     });
-    if (!countedOnce && statEls.length) setStatsZero();
   }
 
   function setActive(on) {
@@ -1728,7 +1877,6 @@ function initPapersAct() {
     active = on;
     if (on) {
       cacheRects();
-      runCountUp();
       if (!reduceMotion) {
         papers.forEach((p) => { p.el.style.transform = 'translate3d(0px, 26px, 0)'; });
       }
@@ -1741,7 +1889,6 @@ function initPapersAct() {
       window.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerleave', onPointerOut);
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
       resetVisuals();
     }
   }
@@ -1772,7 +1919,7 @@ function initPapersAct() {
   window.__papersProbe = () => ({
     active,
     p35,
-    counted: countedOnce,
+    settled: true,
     statText: statEls.map((el) => el.textContent),
     magnets: magnets.length + papers.length,
   });
@@ -1793,8 +1940,90 @@ function initConnectAct() {
   const hintLabel = emailBtn ? emailBtn.querySelector('.xmit-hint-label') : null;
   const replayBtn = document.getElementById('xmit-replay');
   const headline = document.getElementById('xmit-headline');
-  const consoleLinesEl = document.getElementById('console-lines');
   const fxLayer = document.getElementById('fx-layer');
+  const handshakeSvg = document.getElementById('xmit-handshake');
+  const handshakePath = document.getElementById('xmit-handshake-path');
+  const nextFrame = stage.querySelector('.next-frame');
+
+  // ----- The Next Frame — local draft builder (no backend, mailto only) ----
+  const intentInputs = Array.from(stage.querySelectorAll('input[name="nf-intent"]'));
+  const lineInput = document.getElementById('nf-line');
+  const toEl = document.getElementById('nf-to');
+  const subjectEl = document.getElementById('nf-subject');
+  const bodyLinesEl = document.getElementById('nf-body-lines');
+  const openLink = document.getElementById('nf-open');
+
+  const INTENTS = {
+    Role: {
+      subject: 'Role opportunity — Vishnu AS',
+      sentence: "I'd like to talk about a role with your team.",
+    },
+    Research: {
+      subject: 'Research collaboration — Vishnu AS',
+      sentence: "I'd like to discuss a research collaboration.",
+    },
+    Build: {
+      subject: 'Building something together — Vishnu AS',
+      sentence: "I'd like to build something together.",
+    },
+    Hello: {
+      subject: 'Hello Vishnu',
+      sentence: 'Just reaching out to say hello.',
+    },
+  };
+
+  function buildDraft() {
+    const checked = intentInputs.find((input) => input.checked);
+    const intent = checked && INTENTS[checked.value] ? checked.value : 'Role';
+    const spec = INTENTS[intent];
+    const line = (lineInput?.value || '').replace(/\s+/g, ' ').trim();
+    const greeting = 'Hi Vishnu,';
+    const message = line ? `${spec.sentence} ${line}` : spec.sentence;
+    const signoff = 'Best,';
+    const name = '[Your name]';
+    const bodyText = `${greeting}\n\n${message}\n\n${signoff}\n${name}`;
+    const href = `mailto:${EMAIL}?subject=${encodeURIComponent(spec.subject)}&body=${encodeURIComponent(bodyText)}`;
+    return {
+      intent,
+      line,
+      subject: spec.subject,
+      greeting,
+      message,
+      signoff,
+      name,
+      bodyText,
+      href,
+    };
+  }
+
+  function renderDraft() {
+    const draft = buildDraft();
+    if (toEl) toEl.textContent = EMAIL;
+    if (subjectEl) subjectEl.textContent = draft.subject;
+    if (openLink) openLink.setAttribute('href', draft.href);
+    if (bodyLinesEl) {
+      let ps = Array.from(bodyLinesEl.querySelectorAll(':scope > p'));
+      while (ps.length < 3) {
+        const p = document.createElement('p');
+        bodyLinesEl.appendChild(p);
+        ps.push(p);
+      }
+      while (ps.length > 3) ps.pop().remove();
+      ps[0].textContent = draft.greeting;
+      ps[1].textContent = draft.message;
+      ps[2].replaceChildren(draft.signoff, document.createElement('br'), draft.name);
+    }
+    return draft;
+  }
+
+  intentInputs.forEach((input) => {
+    input.addEventListener('change', renderDraft);
+  });
+  if (lineInput) {
+    lineInput.addEventListener('input', renderDraft);
+    lineInput.addEventListener('change', renderDraft);
+  }
+  renderDraft();
 
   // ----- per-char email split (enables the wave micro-interaction) -----
   if (emailCharsEl && !emailCharsEl.dataset.split) {
@@ -1808,115 +2037,42 @@ function initConnectAct() {
     }
   }
 
-  // ----- console script (typed on activation) -----
-  const CONSOLE_LINES = [
-    'initializing handshake… ok',
-    'availability: OPEN',
-    'kochi, india · remote global',
-    'local time — ',
-    'transmission ready — awaiting yours',
-  ];
-  const timeFmt = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-  let clockSpan = null;
-  let clockTimer = null;
-  let typeTimer = null;
-  let typedOnce = false;
-  let waving = false;
-  let copiedTimer = null;
+  // ----- one-time handshake line: email copy → Next Frame (local SVG) -----
+  let handshakeDrawn = false;
+  if (handshakePath) handshakePath.setAttribute('pathLength', '1');
 
-  const istTime = () => timeFmt.format(new Date());
-
-  function buildConsole() {
-    if (!consoleLinesEl || consoleLinesEl.childElementCount) return;
-    CONSOLE_LINES.forEach((text) => {
-      const line = document.createElement('div');
-      line.className = 'console-line';
-      const caret = document.createElement('span');
-      caret.className = 'console-caret';
-      caret.textContent = '›';
-      const body = document.createElement('span');
-      body.className = 'console-text';
-      body.textContent = text;
-      line.append(caret, body);
-      if (text === 'local time — ') {
-        clockSpan = document.createElement('span');
-        clockSpan.className = 'console-clock';
-        clockSpan.textContent = `${istTime()} IST`;
-        line.append(clockSpan);
-      }
-      consoleLinesEl.appendChild(line);
-    });
-    Array.from(consoleLinesEl.children).forEach((line) => {
-      line.dataset.full = line.querySelector('.console-text').textContent;
-    });
-  }
-
-  function cancelTypewriter() {
-    if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
-    if (consoleLinesEl && !typedOnce) {
-      Array.from(consoleLinesEl.children).forEach((line) => {
-        line.classList.remove('on', 'typing', 'done');
-        const body = line.querySelector('.console-text');
-        if (body) body.textContent = line.dataset.full;
-      });
+  function positionHandshake() {
+    if (!handshakePath || !emailBtn || !nextFrame) return;
+    const sr = stage.getBoundingClientRect();
+    const er = emailBtn.getBoundingClientRect();
+    const fr = nextFrame.getBoundingClientRect();
+    const narrow = window.matchMedia('(max-width: 900px)').matches;
+    let d;
+    if (narrow) {
+      const sx = er.left + er.width * 0.5 - sr.left;
+      const sy = er.bottom - sr.top;
+      const ex = fr.left + fr.width * 0.5 - sr.left;
+      const ey = fr.top - sr.top;
+      const bend = Math.max(30, (ey - sy) * 0.5);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${(sy + bend).toFixed(1)}, ${ex.toFixed(1)} ${(ey - bend).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    } else {
+      const sx = er.right - sr.left;
+      const sy = er.top + er.height * 0.5 - sr.top;
+      const ex = fr.left - sr.left;
+      const ey = fr.top + Math.min(fr.height * 0.28, 170) - sr.top;
+      const bend = Math.max(48, Math.abs(ex - sx) * 0.42);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bend).toFixed(1)} ${sy.toFixed(1)}, ${(ex - bend).toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
     }
+    handshakePath.setAttribute('d', d);
   }
 
-  function typewriteAll() {
-    if (!consoleLinesEl || typedOnce) return;
-    const lines = Array.from(consoleLinesEl.children);
-    if (reduceMotion) {
-      lines.forEach((l) => l.classList.add('on', 'done'));
-      typedOnce = true;
-      return;
-    }
-    let li = 0;
-    const typeLine = () => {
-      if (li >= lines.length) {
-        typedOnce = true;
-        return;
-      }
-      const line = lines[li];
-      const body = line.querySelector('.console-text');
-      const full = line.dataset.full;
-      line.classList.add('on', 'typing');
-      let ci = 0;
-      const step = () => {
-        ci += 1;
-        body.textContent = full.slice(0, ci);
-        if (ci < full.length) {
-          typeTimer = setTimeout(step, 10 + Math.random() * 18);
-        } else {
-          line.classList.remove('typing');
-          line.classList.add('done');
-          li += 1;
-          typeTimer = setTimeout(typeLine, 140 + Math.random() * 140);
-        }
-      };
-      step();
-    };
-    typeLine();
-  }
-
-  buildConsole();
-
-  // ----- Kochi clock -----
-  function startClock() {
-    if (clockTimer) return;
-    if (clockSpan) clockSpan.textContent = `${istTime()} IST`;
-    clockTimer = setInterval(() => {
-      if (clockSpan) clockSpan.textContent = `${istTime()} IST`;
-    }, 1000);
-  }
-
-  function stopClock() {
-    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  function drawHandshake() {
+    if (!handshakeSvg || !handshakePath) return;
+    handshakeDrawn = true;
+    positionHandshake();
+    handshakeSvg.classList.remove('is-drawn');
+    void handshakeSvg.getBoundingClientRect();
+    handshakeSvg.classList.add('is-drawn');
   }
 
   // ----- magnetic elements (real damped springs) -----
@@ -1959,6 +2115,7 @@ function initConnectAct() {
 
   function cacheRects() {
     magnets.forEach((m) => { m.rect = m.el.getBoundingClientRect(); });
+    if (handshakeDrawn) positionHandshake();
   }
 
   function updateMagnets() {
@@ -2067,16 +2224,17 @@ function initConnectAct() {
     active = on;
     if (on) {
       cacheRects();
-      startClock();
-      if (!typedOnce) typeTimer = setTimeout(typewriteAll, 500);
+      if (reduceMotion) {
+        const p = Math.min(1, Math.max(0, (targetProgress - 0.97) / 0.03));
+        p4 = p;
+        stage.style.setProperty('--act4-p', p.toFixed(4));
+      }
       if (finePointer && !reduceMotion) {
         window.addEventListener('pointermove', onPointerMove, { passive: true });
         stage.addEventListener('pointerleave', onPointerOut);
       }
       rafId = requestAnimationFrame(loop);
     } else {
-      stopClock();
-      cancelTypewriter();
       window.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerleave', onPointerOut);
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -2086,9 +2244,9 @@ function initConnectAct() {
 
   // ----- copy + celebration -----
   function waveChars(amp) {
-    if (reduceMotion || !emailCharsEl || waving) return;
-    waving = true;
+    if (reduceMotion || !emailCharsEl) return;
     const chars = Array.from(emailCharsEl.children);
+    if (!chars.length) return;
     chars.forEach((c, i) => {
       c.animate(
         [
@@ -2099,8 +2257,9 @@ function initConnectAct() {
         { duration: 440, delay: i * 12, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
       );
     });
-    setTimeout(() => { waving = false; }, 440 + chars.length * 12);
   }
+
+  let copiedTimer = null;
 
   function onCopied() {
     if (!emailBtn) return;
@@ -2109,6 +2268,7 @@ function initConnectAct() {
     const r = emailBtn.getBoundingClientRect();
     spawnSparks(fxLayer || emailBtn, r.left + r.width / 2, r.top + r.height / 2, null, 16, 70);
     waveChars(10);
+    if (!handshakeDrawn) drawHandshake();
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => {
       emailBtn.classList.remove('copied');
@@ -2141,13 +2301,23 @@ function initConnectAct() {
   window.addEventListener('resize', cacheRects);
 
   // Test-harness probe
-  window.__connectProbe = () => ({
-    active,
-    p4,
-    typedOnce,
-    typedLines: consoleLinesEl ? consoleLinesEl.querySelectorAll('.console-line.on').length : 0,
-    clock: clockSpan ? clockSpan.textContent : null,
-  });
+  window.__connectProbe = () => {
+    const draft = buildDraft();
+    return {
+      active,
+      p4,
+      intent: draft.intent,
+      line: draft.line,
+      subject: draft.subject,
+      bodyText: draft.bodyText,
+      href: openLink ? openLink.getAttribute('href') : '',
+      previewSubject: subjectEl ? subjectEl.textContent : '',
+      previewLines: bodyLinesEl ? Array.from(bodyLinesEl.querySelectorAll('p')).map((p) => p.textContent) : [],
+      handshake: Boolean(handshakeSvg && handshakeSvg.classList.contains('is-drawn')),
+      handshakePath: handshakePath ? (handshakePath.getAttribute('d') || '') : '',
+      magnets: magnets.length,
+    };
+  };
 
   return { setActive };
 }
@@ -2176,7 +2346,6 @@ function showToast(msg) {
 // Initialize systems
 initGamifiedPlayground();
 initNavPills();
-initLatencyLab();
 connectAct = initConnectAct();
 xpAct = initXpAct();
 papersAct = initPapersAct();
@@ -2299,10 +2468,10 @@ initCommandPalette({
     { label: 'Systems', hint: 'Act 1 · Core engineering', keywords: 'distributed systems llm inference latency', target: 0.08 },
     { label: 'Technical Expertise', hint: 'Act 2 · Skill playground', keywords: 'skills stack tools physics beads', target: 0.32 },
     { label: 'Project Reel', hint: 'Act 2.5 · Case studies', keywords: 'work projects portfolio', target: 0.48 },
-    { label: 'Experience & Education', hint: 'Act 3 · Service record', keywords: 'xp cv roles futurix education', target: 0.915 },
+    { label: 'Record Room', hint: 'Act 3 · Experience & education', keywords: 'xp cv roles futurix education service record', target: 0.915 },
     { label: 'Pulse — Live GitHub', hint: 'Act 3.4 · Activity', keywords: 'github contributions commits repos', target: 0.935 },
     { label: 'Knowledge Sharing', hint: 'Act 3.5 · Papers & credentials', keywords: 'papers publications certifications', target: 0.955 },
-    { label: 'Connect Terminal', hint: 'Act 4 · Handshake', keywords: 'contact email terminal copy', target: 0.985 },
+    { label: 'Next Frame', hint: 'Act 4 · Contact', keywords: 'contact email mailto draft copy next frame', target: 0.985 },
   ],
   projects: paletteReelProjects(),
   email: CONTACT_EMAIL,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-room="poster">
 
 <head>
   <meta charset="UTF-8" />
@@ -246,61 +246,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Interactive exhibit: transparent illustrative queueing model,
-             not a benchmark. Recomputes on every slider input. -->
-        <section class="lat-panel" id="latency-lab" aria-labelledby="lat-title">
-          <div class="lat-head">
-            <div>
-              <p class="lat-kicker">Interactive exhibit · Illustrative model</p>
-              <h3 class="lat-title" id="lat-title">Latency budget</h3>
-            </div>
-            <span class="lat-state" id="lab-state" data-state="healthy">Healthy</span>
-          </div>
-
-          <div class="lat-pipe" aria-hidden="true">
-            <svg viewBox="0 0 560 64" preserveAspectRatio="none" focusable="false">
-              <line x1="42" y1="32" x2="518" y2="32" class="lat-pipe-rail"></line>
-              <line x1="42" y1="32" x2="518" y2="32" class="lat-pipe-flow" id="lab-pipe-flow"></line>
-              <circle cx="42" cy="32" r="9" class="lat-pipe-node"></circle>
-              <circle cx="280" cy="32" r="9" class="lat-pipe-node"></circle>
-              <circle cx="518" cy="32" r="9" class="lat-pipe-node"></circle>
-              <circle cx="42" cy="32" r="3" class="lat-pipe-core"></circle>
-              <circle cx="280" cy="32" r="3" class="lat-pipe-core"></circle>
-              <circle cx="518" cy="32" r="3" class="lat-pipe-core"></circle>
-            </svg>
-            <div class="lat-pipe-labels">
-              <span>Cache <b id="lab-stage-cache">60% hit</b></span>
-              <span>Batched GPU <b id="lab-stage-batch">batch 8</b></span>
-              <span>Stream <b id="lab-stage-stream">p95 509 ms</b></span>
-            </div>
-          </div>
-
-          <div class="lat-controls">
-            <div class="lat-control">
-              <label for="lab-cache"><span>Cache hit rate</span><output id="lab-cache-out" for="lab-cache">60%</output></label>
-              <input id="lab-cache" type="range" min="0" max="95" step="5" value="60" />
-            </div>
-            <div class="lat-control">
-              <label for="lab-batch"><span>Batch size</span><output id="lab-batch-out" for="lab-batch">8</output></label>
-              <input id="lab-batch" type="range" min="1" max="32" step="1" value="8" />
-            </div>
-            <div class="lat-control">
-              <label for="lab-conc"><span>Concurrent users</span><output id="lab-conc-out" for="lab-conc">16</output></label>
-              <input id="lab-conc" type="range" min="1" max="64" step="1" value="16" />
-            </div>
-          </div>
-
-          <dl class="lat-results">
-            <div><dt>p50</dt><dd id="lab-p50">332 ms</dd></div>
-            <div><dt>p95</dt><dd id="lab-p95">509 ms</dd></div>
-            <div><dt>Throughput</dt><dd id="lab-tput">22 req/s</dd></div>
-            <div><dt>GPU cost / 1K</dt><dd id="lab-cost">$0.031</dd></div>
-          </dl>
-
-          <p class="lat-note">A transparent queueing sketch — not a benchmark. Real numbers depend on model, hardware, and workload.</p>
-          <p id="lab-summary" class="sr-only" role="status" aria-live="polite"></p>
-        </section>
       </div>
     </div>
 
@@ -416,9 +361,11 @@
     </div>
 
     <!-- ====================================================================
-         ACT 3: EXPERIENCE & EDUCATION — THE SERVICE RECORD (borderless,
-         cinematic dossier: spring-staggered timeline, count-up telemetry,
-         magnetic rows, scroll-velocity skew — mirrors Act 4's language)
+         ACT 3: EXPERIENCE & EDUCATION — THE RECORD ROOM
+         Borderless ledger: hairline timecode ruler, static tabular metrics,
+         two field records on a self-drawing spine, compact Foundations ledger.
+         "Trace the proof" maps each metric button to its exact evidence line.
+         Choreography is driven by the JS-eased --act3-p variable (0 → 1).
          ==================================================================== -->
     <div id="stage-act3" class="stage-view stage-xp">
       <div class="xr-frame">
@@ -426,11 +373,23 @@
           <div class="xmit-eyebrow">
             <span class="xmit-eyebrow-num">03</span>
             <span class="xmit-eyebrow-rule"></span>
-            <span>Service Record</span>
+            <span>Record Room</span>
           </div>
           <div class="xmit-status">
             <span class="xmit-status-dot"></span>
             <span>Experience &amp; Education</span>
+          </div>
+        </div>
+
+        <!-- Horizontal timecode ruler — playhead + active year follow --act3-p -->
+        <div class="xr-ruler" aria-hidden="true">
+          <div class="xr-ruler-track">
+            <span class="xr-ruler-playhead"></span>
+            <span class="xr-ruler-year" data-ruler-year="0" style="--rx:0">2018</span>
+            <span class="xr-ruler-year" data-ruler-year="1" style="--rx:.25">2021</span>
+            <span class="xr-ruler-year" data-ruler-year="2" style="--rx:.5">2023</span>
+            <span class="xr-ruler-year" data-ruler-year="3" style="--rx:.75">2026</span>
+            <span class="xr-ruler-year" data-ruler-year="4" style="--rx:1">NOW</span>
           </div>
         </div>
 
@@ -446,59 +405,62 @@
               builders, shipping freelance intelligence, and the degrees that started it all.
             </p>
 
-            <div class="xr-stats">
-              <div class="xr-stat" data-magnetic style="--sd:0">
-                <span class="xr-stat-val" data-count="30" data-suffix="+">30+</span>
+            <div class="xr-stats" role="group" aria-label="Proof metrics — trace each to its evidence">
+              <button class="xr-stat" type="button" data-magnetic data-proof="futurix-0" data-record="futurix" data-label="30+ Interns Mentored" aria-pressed="false" style="--sd:0">
+                <span class="xr-stat-val">30+</span>
                 <span class="xr-stat-txt">Interns Mentored</span>
-              </div>
-              <div class="xr-stat" data-magnetic style="--sd:1">
-                <span class="xr-stat-val" data-count="100" data-suffix="+">100+</span>
+              </button>
+              <button class="xr-stat" type="button" data-magnetic data-proof="futurix-1" data-record="futurix" data-label="100+ Sessions Delivered" aria-pressed="false" style="--sd:1">
+                <span class="xr-stat-val">100+</span>
                 <span class="xr-stat-txt">Sessions Delivered</span>
-              </div>
-              <div class="xr-stat" data-magnetic style="--sd:2">
-                <span class="xr-stat-val" data-count="20" data-suffix="%">20%</span>
+              </button>
+              <button class="xr-stat" type="button" data-magnetic data-proof="freelance-0" data-record="freelance" data-label="20% Faster Pipelines" aria-pressed="false" style="--sd:2">
+                <span class="xr-stat-val">20%</span>
                 <span class="xr-stat-txt">Faster Pipelines</span>
-              </div>
-              <div class="xr-stat" data-magnetic style="--sd:3">
-                <span class="xr-stat-val" data-count="15" data-suffix="+">15+</span>
+              </button>
+              <button class="xr-stat" type="button" data-magnetic data-proof="freelance-2" data-record="freelance" data-label="15+ Reports Shipped" aria-pressed="false" style="--sd:3">
+                <span class="xr-stat-val">15+</span>
                 <span class="xr-stat-txt">Reports Shipped</span>
-              </div>
+              </button>
             </div>
+            <p id="proof-trace-status" class="sr-only" role="status" aria-live="polite"></p>
           </div>
 
           <div class="xr-spine">
-            <article class="xr-entry" style="--ed:0">
-              <span class="xr-node"></span>
+            <article class="xr-entry" data-record="futurix" style="--ed:0">
+              <span class="xr-node" aria-hidden="true"></span>
+              <span class="xr-year" aria-hidden="true">2026</span>
               <header class="xr-head">
-                <span class="xr-stamp">May 2026 — Present</span>
-                <span class="xr-tag">Current</span>
+                <span class="xr-stamp">REC 01 · 2026—PRESENT</span>
+                <span class="xr-tag">CURRENT</span>
               </header>
               <h3 class="xr-role">Data Science / AI Mentor</h3>
               <p class="xr-org">Futurix · Cochin</p>
               <ul class="xr-bullets">
-                <li style="--bd:0">Mentored 30+ interns through AI pipelines, real-world datasets, and collaborative code &amp; project reviews.</li>
-                <li style="--bd:1">Delivered 100+ training sessions across Machine Learning, Deep Learning, Generative AI, and SQL.</li>
-                <li style="--bd:2">Ran technical interviews, competitive analysis, rapid prototyping &amp; design QA across the lifecycle.</li>
+                <li data-evidence="futurix-0" data-proof="futurix-0" style="--bd:0">Mentored 30+ interns through AI pipelines, real-world datasets, and collaborative code &amp; project reviews.</li>
+                <li data-evidence="futurix-1" data-proof="futurix-1" style="--bd:1">Delivered 100+ training sessions across Machine Learning, Deep Learning, Generative AI, and SQL.</li>
+                <li data-evidence="futurix-2" style="--bd:2">Ran technical interviews, competitive analysis, rapid prototyping &amp; design QA across the lifecycle.</li>
               </ul>
             </article>
 
-            <article class="xr-entry" style="--ed:1">
-              <span class="xr-node"></span>
+            <article class="xr-entry" data-record="freelance" style="--ed:1">
+              <span class="xr-node" aria-hidden="true"></span>
+              <span class="xr-year" aria-hidden="true">2023</span>
               <header class="xr-head">
-                <span class="xr-stamp">Sep 2023 — Present</span>
-                <span class="xr-tag">Ongoing</span>
+                <span class="xr-stamp">REC 02 · 2023—PRESENT</span>
+                <span class="xr-tag">ONGOING</span>
               </header>
               <h3 class="xr-role">AI Developer</h3>
               <p class="xr-org">Freelance</p>
               <ul class="xr-bullets">
-                <li style="--bd:0">Streamlined data collection &amp; reporting — processing time down 20%.</li>
-                <li style="--bd:1">Partnered with 5+ cross-functional teams on requirements, scoping, and delivery alignment.</li>
-                <li style="--bd:2">Produced 15+ stakeholder reports &amp; presentations that turned findings into action.</li>
+                <li data-evidence="freelance-0" data-proof="freelance-0" style="--bd:0">Streamlined data collection &amp; reporting — processing time down 20%.</li>
+                <li data-evidence="freelance-1" style="--bd:1">Partnered with 5+ cross-functional teams on requirements, scoping, and delivery alignment.</li>
+                <li data-evidence="freelance-2" data-proof="freelance-2" style="--bd:2">Produced 15+ stakeholder reports &amp; presentations that turned findings into action.</li>
               </ul>
             </article>
 
             <div class="xr-edu">
-              <div class="xr-edu-eyebrow">Education</div>
+              <div class="xr-edu-eyebrow">Foundations</div>
               <div class="xr-edu-row" data-magnetic style="--ed:2">
                 <span class="xr-edu-degree">MCA</span>
                 <span class="xr-edu-school">Nehru College of Engineering and Research Centre</span>
@@ -513,12 +475,17 @@
           </div>
         </div>
       </div>
+
+      <!-- proof-trace connector overlay (coords set by initXpAct) -->
+      <svg class="xr-proof-line" id="xr-proof-line" aria-hidden="true" focusable="false">
+        <path id="xr-proof-path" d="" pathLength="1"></path>
+      </svg>
     </div>
 
     <!-- ====================================================================
          ACT 3.4: THE Github — LIVE GITHUB ACTIVITY (borderless cinematic
-         session: 366-cell contribution heatmap with column cascade, one-shot
-         count-up telemetry, live event feed, damped-spring magnets — reuses
+         session: 366-cell contribution heatmap with column cascade, static
+         settled telemetry, live event feed, damped-spring magnets — reuses
          the site's physics language). Username source of truth is
          GITHUB_USER in main.js; links with data-github-user are re-stamped
          at boot — see GITHUB USER markers elsewhere in this file.
@@ -605,7 +572,7 @@
     <!-- ====================================================================
          ACT 3.5: KNOWLEDGE SHARING — PUBLICATIONS & CREDENTIALS LEDGER
          (borderless cinematic archive: spring-staggered citation cards with
-         damped-spring paper tilt, one-shot count-up, copy-citation sparks,
+         damped-spring paper tilt, static settled metrics, copy-citation sparks,
          NPTEL credential chips — reuses the site's physics language)
          ==================================================================== -->
     <div id="stage-act35" class="stage-view stage-papers">
@@ -701,10 +668,16 @@
     </div>
 
     <!-- ====================================================================
-         ACT 4: THE HANDSHAKE — TRANSMISSION TERMINAL (borderless, cinematic)
+         ACT 4: THE HANDSHAKE — THE NEXT FRAME
+         Borderless cinematic finale: left copy + email copy contract; right
+         hairline frame with a local draft builder that opens a prefilled
+         mailto. Nothing is sent from this page and no backend is claimed.
          ==================================================================== -->
     <div id="stage-act4" class="stage-view stage-connect">
       <div class="xmit-aurora" aria-hidden="true"></div>
+      <svg class="xmit-handshake" id="xmit-handshake" aria-hidden="true" focusable="false">
+        <path id="xmit-handshake-path" d=""></path>
+      </svg>
 
       <div class="xmit-frame">
         <!-- hairline eyebrow row -->
@@ -712,7 +685,7 @@
           <div class="xmit-eyebrow">
             <span class="xmit-eyebrow-num">06</span>
             <span class="xmit-eyebrow-rule"></span>
-            <span class="xmit-eyebrow-label">Contact</span>
+            <span class="xmit-eyebrow-label">Next Frame</span>
           </div>
           <div class="xmit-status">
             <span class="xmit-status-dot"></span>
@@ -738,17 +711,17 @@
               <button id="copy-email-button" class="xmit-email" data-magnetic data-email="vishnuofficial18@gmail.com" aria-label="Copy email address vishnuofficial18@gmail.com">
                 <span class="xmit-email-chars" id="xmit-email-chars">vishnuofficial18@gmail.com</span>
                 <span class="xmit-email-hint">
-                  <svg class="xmit-hint-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <svg class="xmit-hint-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                   <span class="xmit-hint-label" aria-live="polite">Click to copy</span>
-                  <svg class="xmit-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+                  <svg class="xmit-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
                 </span>
               </button>
             </div>
 
             <div class="xmit-actions">
-              <a href="mailto:vishnuofficial18@gmail.com?subject=AI%20Engineering%20Discussion" class="xmit-btn xmit-btn-primary" data-magnetic>
+              <a href="mailto:vishnuofficial18@gmail.com?subject=AI%20Engineering%20Discussion" class="xmit-btn" data-magnetic>
                 <span class="xmit-btn-inner">Compose mail</span>
-                <svg class="xmit-btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <svg class="xmit-btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </a>
               <!-- GITHUB USER mirror — runtime source of truth is GITHUB_USER
                    in main.js (this href is re-stamped at boot). -->
@@ -761,28 +734,69 @@
             </div>
           </div>
 
-          <!-- mission-control signal console -->
-          <aside class="signal-console" aria-hidden="true">
-            <div class="console-head">
-              <span class="console-title">Signal Console</span>
-              <span class="console-node">
-                <span class="console-sweep"></span>
-                <span class="console-ring"></span>
-                <span class="console-core"></span>
-              </span>
+          <!-- The Next Frame — local draft builder, opens the visitor's mail app -->
+          <aside class="next-frame" aria-labelledby="nf-title">
+            <span class="nf-crop tl" aria-hidden="true"></span>
+            <span class="nf-crop tr" aria-hidden="true"></span>
+            <span class="nf-crop bl" aria-hidden="true"></span>
+            <span class="nf-crop br" aria-hidden="true"></span>
+
+            <header class="nf-head">
+              <span class="nf-kicker">Local draft</span>
+              <h3 class="nf-title" id="nf-title">NEXT FRAME — YOURS</h3>
+            </header>
+
+            <div class="nf-builder" role="group" aria-labelledby="nf-title">
+              <fieldset class="nf-fieldset">
+                <legend class="nf-legend">Intent</legend>
+                <div class="nf-chips">
+                  <label class="nf-chip"><input type="radio" name="nf-intent" value="Role" checked><span>Role</span></label>
+                  <label class="nf-chip"><input type="radio" name="nf-intent" value="Research"><span>Research</span></label>
+                  <label class="nf-chip"><input type="radio" name="nf-intent" value="Build"><span>Build</span></label>
+                  <label class="nf-chip"><input type="radio" name="nf-intent" value="Hello"><span>Hello</span></label>
+                </div>
+              </fieldset>
+
+              <div class="nf-field">
+                <label class="nf-legend" for="nf-line">One line about it <span class="nf-optional">optional</span></label>
+                <input class="nf-input" id="nf-line" name="nf-line" type="text" maxlength="120" placeholder="A sentence is plenty…" autocomplete="off">
+              </div>
+
+              <div class="nf-preview" role="group" aria-label="Email draft preview">
+                <div class="nf-preview-head">
+                  <span class="nf-preview-title">Draft preview</span>
+                  <span class="nf-local">Opens in your mail app</span>
+                </div>
+                <dl class="nf-meta">
+                  <div class="nf-meta-row"><dt>To</dt><dd id="nf-to">vishnuofficial18@gmail.com</dd></div>
+                  <div class="nf-meta-row"><dt>Subject</dt><dd id="nf-subject">Role opportunity — Vishnu AS</dd></div>
+                </dl>
+                <div class="nf-body">
+                  <span class="nf-body-label">Body</span>
+                  <div class="nf-body-lines" id="nf-body-lines">
+                    <p>Hi Vishnu,</p>
+                    <p>I'd like to talk about a role with your team.</p>
+                    <p>Best,<br>[Your name]</p>
+                  </div>
+                </div>
+              </div>
+
+              <a class="nf-open" id="nf-open" href="mailto:vishnuofficial18@gmail.com?subject=Role%20opportunity%20%E2%80%94%20Vishnu%20AS&amp;body=Hi%20Vishnu%2C%0A%0AI%27d%20like%20to%20talk%20about%20a%20role%20with%20your%20team.%0A%0ABest%2C%0A%5BYour%20name%5D">
+                <span>Open in mail</span>
+                <span class="nf-open-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
-            <div class="console-lines" id="console-lines"></div>
           </aside>
         </div>
 
         <!-- credits strip -->
         <div class="xmit-credits">
           <button id="xmit-replay" class="xmit-replay" data-magnetic>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
             <span>Replay journey</span>
           </button>
           <div class="xmit-credits-meta">
-            <span>Kochi, India</span>
+            <span class="xmit-location">KOCHI, IN · IST (UTC+5:30)</span>
             <span class="xmit-credit-sep"></span>
             <span>© 2026 Vishnu AS</span>
           </div>
@@ -942,6 +956,12 @@
 
   <!-- Global FX layer (confetti / celebration bursts) -->
   <div id="fx-layer"></div>
+
+  <!-- One Take, Many Rooms — persistent blue hairline thread + room slate -->
+  <div class="room-cue" aria-hidden="true">
+    <span class="room-thread"></span>
+    <span class="room-slate" id="room-slate">POSTER</span>
+  </div>
 
   <!-- Command palette (⌘K / Ctrl+K) — native modal dialog -->
   <dialog id="command-palette" class="palette" aria-labelledby="palette-title">

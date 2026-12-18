@@ -570,7 +570,7 @@ export function initProjectReel({ stage, scrollToProgress }) {
     const metricsHTML = p.metrics && p.metrics.length
       ? `<div class="scene-metrics">${p.metrics.map((m, j) => `
           <div class="scene-metric" style="--d:${(0.42 + j * 0.07).toFixed(2)}s">
-            <span class="metric-count" data-val="${m.value}" data-suffix="${m.suffix || ''}">0${m.suffix || ''}</span>
+            <span class="metric-count">${m.value}${m.suffix || ''}</span>
             <span class="metric-lbl">${m.label}</span>
           </div>`).join('')}</div>`
       : '';
@@ -637,23 +637,6 @@ export function initProjectReel({ stage, scrollToProgress }) {
     if (hint) hint.classList.add('seen');
   }
 
-  function runCountUp(root) {
-    root.querySelectorAll('.metric-count').forEach((el) => {
-      const val = parseFloat(el.dataset.val);
-      const suffix = el.dataset.suffix || '';
-      const decimals = (String(el.dataset.val).split('.')[1] || '').length;
-      const t0 = performance.now();
-      const dur = 900;
-      function step(t) {
-        const k = Math.min(1, (t - t0) / dur);
-        const e = 1 - Math.pow(1 - k, 3);
-        el.textContent = (val * e).toFixed(decimals) + suffix;
-        if (k < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
   function setActiveScene(i) {
     if (i === curIdx) return;
     curIdx = i;
@@ -662,7 +645,6 @@ export function initProjectReel({ stage, scrollToProgress }) {
     if (counterCur) counterCur.textContent = String(i + 1).padStart(2, '0');
     prevBtn.disabled = i === 0;
     nextBtn.disabled = i === N - 1;
-    runCountUp(scenes[i].el);
   }
 
   // ----- render: reel pan + per-scene fade/parallax -----

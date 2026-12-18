@@ -104,16 +104,16 @@ check('cert credential IDs present', structure.certIds.join(',').includes('NPTEL
 check('headline word split present', structure.words === 1, `${structure.words}`);
 check('read-paper link present (href pending real URL)', structure.links.length === 1 && structure.links[0] === '#', structure.links.join(','));
 
-// ---------- 3. count-up settles at finals, one-shot ----------
-await sleep(1600); // count-up duration 1150ms + stagger
+// ---------- 3. static metrics render at finals, stable on re-entry ----------
+await sleep(800); // allow entrance reveal only (no count-up)
 const finals = await page.evaluate(() => [...document.querySelectorAll('.kp-stat-val')].map((el) => el.textContent));
-check('count-up settles at finals (zero-padded)', finals.join(',') === '02,02,2022', finals.join(','));
+check('static metrics render at finals (zero-padded, no count-up)', finals.join(',') === '02,02,2022', finals.join(','));
 
 await jumpTo(0.915);
 await jumpTo(0.955);
 await sleep(700);
 const reentry = await page.evaluate(() => [...document.querySelectorAll('.kp-stat-val')].map((el) => el.textContent));
-check('count-up is one-shot (no reset on re-entry)', reentry.join(',') === '02,02,2022', reentry.join(','));
+check('static metrics do not reset on re-entry', reentry.join(',') === '02,02,2022', reentry.join(','));
 
 // ---------- 4. choreography var + rail draw ----------
 const p35val = await page.evaluate(() => parseFloat(document.getElementById('stage-act35').style.getPropertyValue('--act35-p')));

@@ -223,17 +223,17 @@ const status = await p.evaluate(() => {
 });
 check('status chip reads "Live from GitHub"', status.live && status.text === 'Live from GitHub', JSON.stringify(status));
 
-// ---------- 4. count-up settles at fixture finals, one-shot ----------
+// ---------- 4. static values settle at fixture finals, stable on re-entry ----------
 await sleep(1700);
 const finals = await p.evaluate(() => [...document.querySelectorAll('#stage-act34 .pl-stat-val')].map((el) => el.textContent));
 const expectedFinals = [fmtNum(sumContrib), fmtNum(current), fmtNum(longest), fmtNum(activeDays)];
-check('count-up settles at fixture finals', finals.join(',') === expectedFinals.join(','), `${finals} vs ${expectedFinals}`);
+check('stats render at fixture finals (no count-up)', finals.join(',') === expectedFinals.join(','), `${finals} vs ${expectedFinals}`);
 
 await jumpTo(p, 0.5);
 await jumpTo(p, 0.935);
 await sleep(600);
 const reentry = await p.evaluate(() => [...document.querySelectorAll('#stage-act34 .pl-stat-val')].map((el) => el.textContent));
-check('count-up is one-shot (no reset on re-entry)', reentry.join(',') === expectedFinals.join(','), reentry.join(','));
+check('static stats do not reset on re-entry', reentry.join(',') === expectedFinals.join(','), reentry.join(','));
 
 
 // ---------- 5. choreography var + pointer spotlight ----------
@@ -366,7 +366,7 @@ const snapFinals = [
 ];
 check('offline: status stays on cached snapshot', offline.probe.source === 'snapshot' && offline.status.startsWith('Cached'), `${offline.probe.source} / ${offline.status}`);
 check('offline: snapshot cells render', offline.probe.cells === snapshot.contributions.length, `${offline.probe.cells}/${snapshot.contributions.length}`);
-check('offline: count-up settles at snapshot stats', offline.stats.join(',') === snapFinals.join(','), `${offline.stats} vs ${snapFinals}`);
+check('offline: stats render at snapshot values', offline.stats.join(',') === snapFinals.join(','), `${offline.stats} vs ${snapFinals}`);
 check('offline: snapshot feed + chips render', offline.probe.rows === 7 && offline.probe.chips === 3, `rows=${offline.probe.rows} chips=${offline.probe.chips}`);
 check('offline: zero external requests fired', page2.external.length === 0, page2.external.slice(0, 2).join(' | '));
 check('offline: no console errors', page2.consoleErrors.length === 0, page2.consoleErrors.slice(0, 2).join(' | '));
@@ -382,7 +382,7 @@ await page3.p.waitForSelector('#loader.hidden', { timeout: 30000 }).catch(() => 
 await page3.p.evaluate(() => { window.__GH_OFFLINE__ = true; });
 await sleep(600);
 await jumpTo(page3.p, 0.935);
-await sleep(400); // count-up duration is bypassed entirely under reduce
+await sleep(400); // static values need no settle window under reduce
 
 const reduced = await page3.p.evaluate(() => {
   const stage = document.getElementById('stage-act34');

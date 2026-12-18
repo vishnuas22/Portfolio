@@ -2,7 +2,7 @@
 // ACT 3.4 — THE PULSE: live GitHub activity controller
 // ============================================================================
 // Borderless cinematic session in the site's established physics language:
-// JS-eased --act34-p scroll choreography, one-shot easeOutExpo count-up,
+// JS-eased --act34-p scroll choreography, static settled telemetry,
 // damped-spring magnets, pointer spotlight — plus a 366-cell contribution
 // heatmap with a column cascade and a live event feed.
 //
@@ -154,13 +154,10 @@ export function initGithubAct({ stage, user, getProgress }) {
     }
   }
 
-  // ----- stats (count-up reads data-count each step, so live data arriving
-  //         mid-flight simply retargets the animation) ----------------------
-  let countedOnce = false;
-  let countRaf = 0;
-  const setStatFinals = () => statEls.forEach((el) => { el.textContent = fmtNum(el.dataset.count); });
-  const setStatsZero = () => statEls.forEach((el) => { el.textContent = '0'; });
-
+  // ----- stats: factual GitHub data rendered as settled values ------------
+  // Live data can land after first paint; every update writes the final
+  // formatted value directly. No count-up means no interrupted/intermediate
+  // numbers when the act deactivates or refreshes mid-flight.
   function applyStats(stats) {
     const s = stats || {};
     const values = {
@@ -172,29 +169,9 @@ export function initGithubAct({ stage, user, getProgress }) {
     statEls.forEach((el) => {
       const v = values[el.dataset.key] ?? 0;
       el.dataset.count = String(v);
-      if (countedOnce) el.textContent = fmtNum(v); // landed already — no replay
+      el.textContent = fmtNum(v);
     });
     if (heatTotalEl) heatTotalEl.textContent = `${fmtNum(values.contrib)} contributions in the last year`;
-  }
-
-  function runCountUp() {
-    if (countedOnce || !statEls.length) return;
-    countedOnce = true;
-    if (reduceMotion) { setStatFinals(); return; }
-    const t0 = performance.now();
-    const DUR = 1150;
-    const step = () => {
-      const t = Math.min(1, (performance.now() - t0) / DUR);
-      statEls.forEach((el, i) => {
-        const delay = i * 0.12;
-        const local = Math.min(1, Math.max(0, (t - delay) / (1 - delay)));
-        const eased = local >= 1 ? 1 : 1 - Math.pow(2, -10 * local);
-        el.textContent = fmtNum(Math.round(Number(el.dataset.count || 0) * eased));
-      });
-      if (t < 1) countRaf = requestAnimationFrame(step);
-      else { setStatFinals(); countRaf = 0; }
-    };
-    countRaf = requestAnimationFrame(step);
   }
 
   // ----- heatmap (366 cells, explicit grid placement, column cascade) -------
@@ -483,7 +460,6 @@ export function initGithubAct({ stage, user, getProgress }) {
       m.el.style.transform = '';
       m.moved = false;
     });
-    if (!countedOnce && statEls.length) setStatsZero();
   }
 
   function setActive(on) {
@@ -491,7 +467,6 @@ export function initGithubAct({ stage, user, getProgress }) {
     active = on;
     if (on) {
       cacheRects();
-      runCountUp();
       refresh();
       scrollHeatToNow();
       if (finePointer && !reduceMotion) {
@@ -511,7 +486,6 @@ export function initGithubAct({ stage, user, getProgress }) {
         heatEl.removeEventListener('mouseleave', onHeatOut);
       }
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
       resetVisuals();
     }
   }
@@ -551,7 +525,8 @@ export function initGithubAct({ stage, user, getProgress }) {
   window.__pulseProbe = () => ({
     active,
     p34,
-    counted: countedOnce,
+    counted: true,
+    settled: true,
     source,
     cells: cells.length,
     rows: feedEl ? feedEl.children.length : 0,
